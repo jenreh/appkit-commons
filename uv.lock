@@ -65,6 +65,7 @@ dependencies = [
 [package.optional-dependencies]
 apscheduler = [
     { name = "apscheduler" },
+    { name = "psycopg" },
     { name = "sniffio" },
 ]
 aws = [
@@ -106,7 +107,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "apscheduler", extras = ["psycopg"], marker = "extra == 'apscheduler'", specifier = ">=4.0.0a6" },
+    { name = "apscheduler", marker = "extra == 'apscheduler'", specifier = ">=4.0.0a6" },
     { name = "azure-identity", marker = "extra == 'azure'", specifier = ">=1.27.0" },
     { name = "azure-keyvault-secrets", marker = "extra == 'azure'", specifier = ">=4.12.0" },
     { name = "boto3", extras = ["crt"], marker = "extra == 'aws'", specifier = ">=1.44.23" },
@@ -114,6 +115,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "pgqueuer", marker = "extra == 'pgqueuer'", specifier = ">=2.3.1" },
+    { name = "psycopg", marker = "extra == 'apscheduler'", specifier = ">=3.2" },
     { name = "psycopg", marker = "extra == 'pgqueuer'", specifier = ">=3.2" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'windows'", specifier = ">=311" },
