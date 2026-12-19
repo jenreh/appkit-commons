@@ -8,6 +8,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from apscheduler import ConflictPolicy
+from apscheduler.datastores.memory import MemoryDataStore
+from apscheduler.datastores.sqlalchemy import SQLAlchemyDataStore
 
 from appkit_commons.database.configuration import DatabaseConfig
 from appkit_commons.scheduler.apscheduler import APScheduler
@@ -507,6 +509,58 @@ class TestAPSchedulerScheduleService:
 
         # Assert
         assert "Failed to add service" in caplog.text
+
+
+class TestAPSchedulerSchema:
+    """The scheduler creates its tables under a lock before it starts."""
+
+    async def test_start_creates_schema_under_lock_before_scheduler_starts(
+        self,
+    ) -> None:
+        """Parallel first starts must not race on CREATE TYPE / CREATE TABLE."""
+        steps: list[str] = []
+        conn = AsyncMock()
+        conn.execute.side_effect = lambda statement: steps.append(str(statement))
+        conn.run_sync.side_effect = lambda fn: steps.append(fn.__name__)
+        engine = MagicMock()
+        engine.begin.return_value.__aenter__ = AsyncMock(return_value=conn)
+        engine.begin.return_value.__aexit__ = AsyncMock(return_value=False)
+        engine.dispose = AsyncMock()
+
+        aps = AsyncMock()
+        aps.data_store = SQLAlchemyDataStore("postgresql+psycopg://localhost/testdb")
+        aps.__aenter__.side_effect = lambda: steps.append("scheduler")
+        scheduler = APScheduler()
+        scheduler._scheduler = aps
+
+        with (
+            patch.object(scheduler, "_configure_scheduler", new_callable=AsyncMock),
+            patch(
+                "appkit_commons.scheduler.apscheduler.create_async_engine",
+                return_value=engine,
+            ),
+        ):
+            await scheduler.start()
+
+        assert "pg_advisory_xact_lock" in steps[0]
+        assert steps[1:] == ["create_all", "scheduler"]
+        engine.dispose.assert_awaited_once()
+
+    async def test_memory_store_needs_no_schema(self) -> None:
+        """The in-memory fallback starts without a database."""
+        scheduler = APScheduler()
+        scheduler._scheduler = AsyncMock(data_store=MemoryDataStore())
+
+        with (
+            patch.object(scheduler, "_configure_scheduler", new_callable=AsyncMock),
+            patch(
+                "appkit_commons.scheduler.apscheduler.create_async_engine"
+            ) as create_engine,
+        ):
+            await scheduler.start()
+
+        create_engine.assert_not_called()
+        assert scheduler.is_running
 
 
 class TestAPSchedulerStart:
