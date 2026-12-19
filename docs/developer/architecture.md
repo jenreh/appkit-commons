@@ -10,7 +10,7 @@
 | `database` | Settings, sessions, base entities, column types, repository |
 | `scheduler` | Triggers, jobs and the two backends |
 | `registry` | Service registry |
-| `middleware`, `net`, `security`, `public_path`, `roles` | Web utilities |
+| `middleware`, `net`, `security`, `roles` | Web utilities |
 | `testing` | pytest plugin for this package and its users |
 
 ## Dependencies point inward

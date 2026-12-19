@@ -89,6 +89,5 @@
   <text x="105" y="384" class="title code" text-anchor="middle">middleware</text>
   <text x="243" y="384" class="title code" text-anchor="middle">net</text>
   <text x="381" y="384" class="title code" text-anchor="middle">security</text>
-  <text x="519" y="384" class="title code" text-anchor="middle">public_path</text>
-  <text x="657" y="384" class="title code" text-anchor="middle">roles</text>
+  <text x="519" y="384" class="title code" text-anchor="middle">roles</text>
 </svg>
