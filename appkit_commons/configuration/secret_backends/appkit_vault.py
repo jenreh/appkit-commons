@@ -39,7 +39,8 @@ AZURE_SUFFIXES = (
     ".vault.usgovcloudapi.net",
     ".vault.microsoftazure.de",
 )
-# The container names reach a vault on the host (Apple Container, Docker Desktop).
+# The container names reach a vault on the host (Apple Container, Docker Desktop,
+# Podman), as in appkit-vault.
 LOCAL_HOSTS = frozenset(
     {
         "localhost",
@@ -47,6 +48,7 @@ LOCAL_HOSTS = frozenset(
         "::1",
         "host.container.internal",
         "host.docker.internal",
+        "host.containers.internal",
     }
 )
 # A token is renewed when it is valid for less than this.
