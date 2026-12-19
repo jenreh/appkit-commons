@@ -54,17 +54,3 @@ from appkit_commons.security import check_password_hash, generate_password_hash
 stored = generate_password_hash(password)  # uses scrypt
 check_password_hash(stored, password)
 ```
-
-## Serve the app below a path
-
-Several apps can share one domain, e.g. `https://example.com/knai`. Set this
-path as `frontend_path` in Reflex. Then use these functions from
-`appkit_commons.public_path` for links that Reflex does not handle itself.
-Without Reflex, the path is empty.
-
-| Call | Returns with the path `/knai` |
-| --- | --- |
-| `public_path("/login")` | `/knai/login` |
-| `strip_public_prefix("/knai/login")` | `/login` |
-| `public_url("https://example.com", "/login")` | `https://example.com/knai/login` |
-| `default_session_cookie_name()` | `knai_session` |

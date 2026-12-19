@@ -44,6 +44,3 @@ async def test_query(async_session):
 | `clean_service_registry` | An empty registry. The old one comes back after the test |
 | `mock_secret_provider`, `mock_secrets` | Secrets from the environment |
 | `faker_instance`, `temp_dir`, `captured_logs` | Test data, a folder and the log output |
-
-For a Reflex app, `set_public_path_prefix(monkeypatch, "/knai")` serves it below
-a path for one test.

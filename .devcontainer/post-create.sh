@@ -21,7 +21,7 @@ cp "$WORKSPACE"/.devcontainer/.zshrc "$HOME"/.zshrc
 zsh -i -c exit >/dev/null 2>&1 &
 zsh_pid=$!
 
-# Installs Python, syncs deps, builds the pre-commit envs and installs the agent plugins
+# Installs Python, syncs deps, and builds the pre-commit envs
 echo "Initializing project"
 task init
 

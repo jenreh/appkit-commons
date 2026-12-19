@@ -35,7 +35,7 @@ tasks:
   # ----------------------------------------------------------------------------
 
   init:
-    desc: Initialize project (install python, sync deps, install pre-commit hooks, agent plugins)
+    desc: Initialize project (install python, sync deps, install pre-commit hooks)
     vars:
       # The version Copier pinned in .python-version. Trailing junk such as a
       # Windows "\r" is cut off, so only digits and dots are kept. read also
@@ -53,11 +53,6 @@ tasks:
       # Hooks stay on the reviewed SHAs in .pre-commit-config.yaml; Dependabot updates them.
       - echo "🔒 Installing pre-commit hooks..."
       - uv run pre-commit install --install-hooks
-      - task: agents:plugins
-
-  agents:plugins:
-    desc: Install the agent plugins from .claude/settings.json (claude)
-    cmd: uv run --no-sync python scripts/install_agent_plugins.py
 
   skill:sync:
     desc: Copy the appkit-commons skill into the jenreh-python plugin of agent-skills
