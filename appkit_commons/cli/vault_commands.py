@@ -25,7 +25,7 @@ from appkit_commons.configuration.secret_backends.settings import provider_name
 
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 
-ErrorHandler = Callable[[], AbstractContextManager[None]]
+type ErrorHandler = Callable[[], AbstractContextManager[None]]
 VaultUrl = Annotated[
     str | None,
     typer.Option(

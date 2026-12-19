@@ -177,7 +177,7 @@ class TokenCache:
             data = json.loads(self.path.read_text())
         except FileNotFoundError:
             return {}
-        except (OSError, ValueError):
+        except OSError, ValueError:
             logger.warning("Cannot read the vault login cache %s", self.path)
             return {}
         return data if isinstance(data, dict) else {}
