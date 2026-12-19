@@ -3,7 +3,7 @@ name: appkit-commons
 description: >
   appkit-commons usage patterns: configuration (YAML profiles, env overrides, secrets),
   service registry, repository pattern, database entities, custom column types
-  (EncryptedString, ArrayType), scheduler (APScheduler, PGQueuer), ASGI middleware
+  (EncryptedString, ArrayType), scheduler (PGQueuer, APScheduler), ASGI middleware
   (ForceHTTPSMiddleware, SecurityHeadersMiddleware), and serving apps
   below a shared-origin path prefix (frontend_path, public_path, cookie and storage
   key prefixes, OAuth redirect URLs). Apply automatically when adding new features,
@@ -13,17 +13,6 @@ metadata:
   author: jens-rehpoehler
   version: "2.3"
   license: MIT
-  jenreh.registry/id: "jenreh:jenreh-python"
-  jenreh.registry/kind: "local"
-  jenreh.registry/version: "0.7.0"
-  jenreh.registry/source-marketplace: "jenreh/agent-skills"
-  jenreh.registry/source-commit: "eb24764cea7639b9015655a8da5b0f46f5840c75"
-  jenreh.registry/source-license: "MIT"
-  jenreh.registry/source-path: "plugins/jenreh-python/skills/appkit-commons"
-  jenreh.registry/source-digest: "2a9e7c6f0e4bb1eb2e261c5d1ed752cd336f8ab69e048347e62654a6328dee84"
-  jenreh.registry/risk-tier: "standard"
-  jenreh.registry/data-classification: "internal"
-  jenreh.registry/supported-channels: "beta,stable"
 ---
 
 # appkit-commons Best Practices
@@ -171,7 +160,7 @@ app:
 | `local` (default) | env / `.env` (`name`, `NAME`, `NA_ME`) | — | — |
 | `macos` | Keychain, account = namespace (`appkit` if unset) | service `name` | — |
 | `windows` | Credential Manager | target `myapp:name` | `windows` |
-| `azure` | Key Vault (`az login` + `AZURE_KEY_VAULT_URL`) | `myapp-name` | `azure` |
+| `azure` | `AZURE_KEY_VAULT_URL`: Key Vault (`az login`) or local appkit-vault (`appkit-secrets login`, `APPKIT_VAULT_CA_BUNDLE`). Always use `azure` for appkit-vault | `myapp-name` | `azure` |
 | `aws_ssm` | SSM Parameter Store (`aws login`, `AWS_PROFILE`/`AWS_REGION`) | `/myapp/name` | `aws` |
 
 Without `SECRET_NAMESPACE`, Azure and SSM use the bare name. Unknown providers raise `ValueError`. `.env` is loaded with `override=True`.
@@ -248,7 +237,7 @@ class MyService:
 
 ## 4. Repository Pattern
 
-`BaseRepository[T]` provides full async CRUD. Add custom methods only for queries not in the base.
+`BaseRepository[T, S]` provides full async CRUD. Add custom methods only for queries not in the base.
 
 ### Define
 
@@ -258,7 +247,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
-class MyEntityRepository(BaseRepository[MyEntity]):
+class MyEntityRepository(BaseRepository[MyEntity, AsyncSession]):
     @property
     def model_class(self) -> type[MyEntity]:
         return MyEntity
@@ -395,7 +384,7 @@ The `# Revises:` comment in the module docstring must match `down_revision`.
 
 Subclass `ScheduledService` (`job_id`, `name`, a `trigger` property returning
 `CronTrigger`, `IntervalTrigger` or `CalendarIntervalTrigger`, and `async execute()`),
-add it to an `APScheduler` registered in the service registry, and start/stop it in
+add it to a `PGQueuerScheduler` registered in the service registry, and start/stop it in
 the app lifespan. **Details and trigger examples:
 [`references/scheduler.md`](references/scheduler.md).**
 

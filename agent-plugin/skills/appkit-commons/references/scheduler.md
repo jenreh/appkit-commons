@@ -2,7 +2,10 @@
 
 Read this when adding a scheduled or recurring job.
 
-Two backends: `APScheduler` (distributed-safe, default) and `PGQueuerScheduler`.
+Two backends. Both need PostgreSQL and run each job on only one node.
+
+- `PGQueuerScheduler` (`pgqueuer` extra): the default, because it is a stable release, upgrades its own tables and has no open advisory. Minute precision, always UTC.
+- `APScheduler` (`apscheduler` extra): only for seconds or exact calendar intervals. Pre-release with an open advisory (`PYSEC-2026-282`).
 
 ### Define a scheduled service
 
@@ -37,17 +40,19 @@ IntervalTrigger(minutes=5)  # every 5 minutes
 IntervalTrigger(hours=1, minutes=30)  # every 90 minutes
 
 # Calendar interval (month/year-aware)
+from datetime import date
+
 from appkit_commons.scheduler import CalendarIntervalTrigger
 
-CalendarIntervalTrigger(months=1, day=1)  # 1st of each month
+CalendarIntervalTrigger(months=1, start_date=date(2026, 1, 1))  # 1st of each month
 ```
 
 ### Register and start
 
 ```python
-from appkit_commons.scheduler import APScheduler
+from appkit_commons.scheduler import PGQueuerScheduler
 
-scheduler = APScheduler()
+scheduler = PGQueuerScheduler()
 scheduler.add_service(NightlyCleanupService())
 service_registry().register(scheduler)
 
@@ -58,4 +63,4 @@ await scheduler.start()
 await scheduler.shutdown()
 ```
 
-`APScheduler` auto-configures from `DatabaseConfig`. In multi-node deployments it coordinates via the SQL datastore so each job runs on only one node. Uses `PsycopgEventBroker` for real-time scheduling when PostgreSQL is available.
+Both backends read `DatabaseConfig` and create their tables on start. `PGQueuerScheduler` also upgrades its tables and turns every trigger into cron: seconds, `start_time`, `end_time` and `timezone` are ignored.

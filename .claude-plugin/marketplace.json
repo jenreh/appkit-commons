@@ -1,0 +1,15 @@
+{
+  "name": "appkit-commons",
+  "description": "Agent skills for the appkit-commons package.",
+  "owner": {
+    "name": "Jens Rehpöhler",
+    "url": "https://github.com/jenreh"
+  },
+  "plugins": [
+    {
+      "name": "appkit-commons",
+      "source": "./agent-plugin",
+      "description": "appkit-commons usage patterns: configuration, secrets, database, scheduler, ASGI middleware and path prefixes."
+    }
+  ]
+}

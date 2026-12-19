@@ -57,6 +57,17 @@ with get_session_manager().session() as session:
     print(session.execute(text("select 1")).scalar())
 ```
 
+## Agent skill
+
+This repository is a plugin marketplace with one plugin, `appkit-commons`, which teaches
+coding agents how to use the package. The plugin lives in `agent-plugin/` and follows the
+[Agent Plugins](https://agent-plugins.org) standard. In Claude Code:
+
+```text
+/plugin marketplace add jenreh/appkit-commons
+/plugin install appkit-commons@appkit-commons
+```
+
 ## Documentation
 
 - The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, the service registry, secrets, the CLI, the database, the scheduler, web utilities and testing.
