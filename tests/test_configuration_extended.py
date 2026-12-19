@@ -361,3 +361,34 @@ class TestAzureSecretProvider:
         # Assert
         assert result == "found"
         mock_client.get_secret.assert_called_once_with("my_key_name")
+
+
+class TestActiveProfiles:
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (None, []),
+            ("", []),
+            ("local", ["local"]),
+            (" local , debug ,", ["local", "debug"]),
+        ],
+    )
+    def test_blank_entries_are_no_profiles(
+        self,
+        value: str | None,
+        expected: list[str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        if value is None:
+            monkeypatch.delenv("PROFILES", raising=False)
+        else:
+            monkeypatch.setenv("PROFILES", value)
+
+        with patch(
+            "appkit_commons.configuration.base.YamlConfigSettingsSource"
+        ) as source:
+            BaseConfig.settings_customise_sources(
+                BaseConfig, *(MagicMock() for _ in range(4))
+            )
+
+        assert source.call_args.kwargs["profiles"] == expected

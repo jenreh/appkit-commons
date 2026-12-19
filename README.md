@@ -20,7 +20,7 @@
 - `secret:` values from the environment, macOS Keychain, Windows Credential Manager, Azure Key Vault, [appkit-vault](https://github.com/jenreh/appkit-vault) or AWS SSM
 - The `appkit-secrets` command to manage those secrets
 - SQLAlchemy sessions, a generic repository and encrypted columns
-- Scheduled jobs with APScheduler or PGQueuer
+- Scheduled jobs with PGQueuer (default) or APScheduler
 - Service registry, security middleware, SSRF guard and password hashing
 - A pytest plugin for applications that use the package
 
@@ -59,7 +59,7 @@ with get_session_manager().session() as session:
 
 ## Documentation
 
-- The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, secrets, the CLI, the database, the scheduler, web utilities and testing.
+- The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, the service registry, secrets, the CLI, the database, the scheduler, web utilities and testing.
 - The [developer guide](https://github.com/jenreh/appkit-commons/blob/main/docs/developer/index.md) covers the checkout, the architecture and releases.
 
 ## Security

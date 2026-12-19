@@ -32,8 +32,23 @@ store, give each one its own `SECRET_NAMESPACE`.
 | `aws_ssm` | AWS SSM Parameter Store | `/myapp/db-password` | `aws` |
 
 `azure` looks up the name in lower case. Without a namespace, `macos` and
-`windows` use `appkit`, and `azure` and `aws_ssm` use the plain name. An unknown provider raises `ValueError`, and a
-missing secret raises `SecretNotFoundError`.
+`windows` use `appkit`, and `azure` and `aws_ssm` use the plain name. An unknown
+provider raises `ValueError`, and a missing secret raises `SecretNotFoundError`.
+
+### Names in the environment
+
+A shell variable can't contain `-` or `.`, so `local` also looks for the name in
+capital letters with `_` instead. `appkit-secrets env` exports the secrets under
+the same names, and `appkit-secrets import-env` finds them in a `.env` file.
+
+| Secret | Variable |
+| --- | --- |
+| `db-password` | `DB_PASSWORD` |
+| `mail.password` | `MAIL_PASSWORD` |
+
+> [!IMPORTANT]
+> Don't use two names that differ only in `-`, `.` or `_`, e.g. `db-password` and
+> `db.password`. Both become `DB_PASSWORD`, so they would get the same value.
 
 ## Add secrets
 

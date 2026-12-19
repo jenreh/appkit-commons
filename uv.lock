@@ -108,43 +108,43 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "apscheduler", marker = "extra == 'apscheduler'", specifier = ">=4.0.0a6" },
-    { name = "azure-identity", marker = "extra == 'azure'", specifier = ">=1.27.0" },
+    { name = "azure-identity", marker = "extra == 'azure'", specifier = ">=1.27.1" },
     { name = "azure-keyvault-secrets", marker = "extra == 'azure'", specifier = ">=4.12.0" },
     { name = "boto3", extras = ["crt"], marker = "extra == 'aws'", specifier = ">=1.44.23" },
     { name = "colorlog", specifier = ">=6.12.0" },
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "pgqueuer", marker = "extra == 'pgqueuer'", specifier = ">=2.3.1" },
-    { name = "psycopg", marker = "extra == 'apscheduler'", specifier = ">=3.2" },
-    { name = "psycopg", marker = "extra == 'pgqueuer'", specifier = ">=3.2" },
+    { name = "psycopg", marker = "extra == 'apscheduler'", specifier = ">=3.3.10" },
+    { name = "psycopg", marker = "extra == 'pgqueuer'", specifier = ">=3.3.10" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'windows'", specifier = ">=311" },
-    { name = "pyyaml", specifier = ">=6.0.4" },
-    { name = "sniffio", marker = "extra == 'apscheduler'", specifier = ">=1.3" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.9" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
+    { name = "sniffio", marker = "extra == 'apscheduler'", specifier = ">=1.3.1" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "sqlalchemy-utils", specifier = ">=0.43.0" },
-    { name = "starlette", specifier = ">=1.10.0" },
-    { name = "typer", marker = "extra == 'cli'", specifier = ">=0.12" },
+    { name = "starlette", specifier = ">=1.11.2" },
+    { name = "typer", marker = "extra == 'cli'", specifier = ">=0.29.5" },
 ]
 provides-extras = ["apscheduler", "pgqueuer", "azure", "aws", "windows", "cli"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiosqlite", specifier = ">=0.22.1" },
+    { name = "aiosqlite", specifier = "==0.22.1" },
     { name = "appkit-commons", extras = ["apscheduler", "pgqueuer", "azure", "aws", "cli"] },
-    { name = "bump-my-version", specifier = ">=1.8.1" },
-    { name = "faker", specifier = ">=40.0" },
-    { name = "git-cliff", specifier = ">=2.14.2" },
-    { name = "pre-commit", specifier = ">=4.7.0" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-asyncio", specifier = ">=1.5.0" },
-    { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "pytest-timeout", specifier = ">=2.4.0" },
-    { name = "reflex", specifier = ">=0.12.0" },
-    { name = "ruff", specifier = ">=0.17.8" },
-    { name = "ty", specifier = ">=1.5.0" },
-    { name = "types-pyyaml", specifier = ">=6.0.12.20261113" },
+    { name = "bump-my-version", specifier = "==1.8.8" },
+    { name = "faker", specifier = "==40.83.0" },
+    { name = "git-cliff", specifier = "==2.14.2" },
+    { name = "pre-commit", specifier = "==4.7.0" },
+    { name = "psycopg", extras = ["binary"], specifier = "==3.3.10" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-asyncio", specifier = "==1.5.0" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "reflex", specifier = "==0.12.0" },
+    { name = "ruff", specifier = "==0.17.8" },
+    { name = "ty", specifier = "==1.5.0" },
+    { name = "types-pyyaml", specifier = "==6.0.12.20261217" },
 ]
 
 [[package]]
@@ -1591,7 +1591,7 @@ wheels = [
 
 [[package]]
 name = "reflex"
-version = "0.12.1"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -1621,14 +1621,14 @@ dependencies = [
     { name = "starlette" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/49/46/4c51c69a032f3e34f0ad70d174802b0ee2929b586f910af2440d3c055e3b/reflex-0.12.1.tar.gz", hash = "sha256:02567b9d9eb9a460f7a1874f54243ef1df82cb7ae236541b65aacc1531032ade", size = 307802, upload-time = "2026-12-17T21:08:06.413Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bd/bc/e61878b2a1a2c6ae9fab45db460c0fcee7392254cbd5fa533ae20527d5ae/reflex-0.12.0.tar.gz", hash = "sha256:e53baeeae129518f21f6ad2a872954ec773ea86bc15623e21d496122eb1cc4e9", size = 298447, upload-time = "2026-12-10T16:06:47.509Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/f4/4e2a81a23579f01e9abdfffc9d22fde5139ea5425ad03cc7a71ceb192de1/reflex-0.12.1-py3-none-any.whl", hash = "sha256:4b8a457277b5b2e1d96bad68e7a7c0a5bbf72fdd6b05f441088c3f74c34d3b02", size = 351155, upload-time = "2026-12-17T21:08:04.601Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/20/e29dcef763875932cbae4b91a6e3d247294831e3a7eb47c45ebcb881bbcd/reflex-0.12.0-py3-none-any.whl", hash = "sha256:00b0600dc38a156d261d4861c736642b9095eb7c37132689bd2ce7be0b616c8d", size = 341304, upload-time = "2026-12-10T16:06:46.065Z" },
 ]
 
 [[package]]
 name = "reflex-base"
-version = "0.12.1"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
@@ -1637,9 +1637,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "wrapt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f9/1b/15101748aef3de1f2d08470b55b7bcca9379bffd0e5cf9daccf5077089a3/reflex_base-0.12.1.tar.gz", hash = "sha256:5c4945d46aeac7f61ffa84d0f2c9dd11b4a4a1685e9f9dd25793b0515b9e3357", size = 534861, upload-time = "2026-12-17T20:49:46.653Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3f/68/ff9c9aa13a6bf89c37de4a82a49506db226bcddaec225661ac807d2e4b8d/reflex_base-0.12.0.tar.gz", hash = "sha256:a1b0b998d61695874171e520dfbebf56fe2e50f93b1934ec646c0cc7c3130758", size = 522585, upload-time = "2026-12-10T15:38:49.555Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/02/31c04e2d6c40203fbd3149e8d5371b808a3c47cabb1f95198fdc64b4575e/reflex_base-0.12.1-py3-none-any.whl", hash = "sha256:881bb8812e86c5803a1c1907c3b28939376b3456f542b65b435649c43a1c3ae8", size = 561082, upload-time = "2026-12-17T20:49:45.509Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/d3/18e155ae8e84b7b8a6c1f014206e2fecc5f431ae6fa7ad8d229804ecbd4d/reflex_base-0.12.0-py3-none-any.whl", hash = "sha256:ee62d6a22a77d171b8b8505098af9e386463ca853956f0a4f19018dd444ea286", size = 550674, upload-time = "2026-12-10T15:38:48.139Z" },
 ]
 
 [[package]]
@@ -1673,7 +1673,7 @@ wheels = [
 
 [[package]]
 name = "reflex-components-core"
-version = "0.12.1"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "python-multipart" },
@@ -1683,9 +1683,9 @@ dependencies = [
     { name = "starlette" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0b/ac/bb35e4b183ad7ea356ec0362322339efb24ea47114258db8b2cbff511ab6/reflex_components_core-0.12.1.tar.gz", hash = "sha256:580cf218c600aeaf17218f7a7983aab8d68b261ef44aa49054b1269f59cd7ce5", size = 122405, upload-time = "2026-12-17T21:01:31.323Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d9/01/1b0047eb6871bd1d4d86fab02c9e757a175ac07eaf7fd13c93570ab81a2a/reflex_components_core-0.12.0.tar.gz", hash = "sha256:8e5e37074569acd92fc5d7692211a4138877a34b4daaf830e21d58d6c050940a", size = 121764, upload-time = "2026-12-10T15:57:49.848Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/94/55b7832faee39519f42e6c2180875df4c8a156e95af792e709a4ccdabfd5/reflex_components_core-0.12.1-py3-none-any.whl", hash = "sha256:fc8e2350583844d3db52ecbc9486100346dd300ea0085e60cdf979c15e6af27e", size = 186788, upload-time = "2026-12-17T21:01:30.024Z" },
+    { url = "https://files.pythonhosted.org/packages/77/e4/4db4c414be6b5dee03326144d3d1ab4f646ad81f5e8f864389da7ac759ef/reflex_components_core-0.12.0-py3-none-any.whl", hash = "sha256:399bba4768862890428fe668a732ca01607fa73201d3fbb8a0d85234971ab6aa", size = 186843, upload-time = "2026-12-10T15:57:48.15Z" },
 ]
 
 [[package]]

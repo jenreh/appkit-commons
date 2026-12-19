@@ -34,6 +34,7 @@ from appkit_commons.configuration.secret_backends.azure import (
     AzureKeyVaultStore,
     create_azure_store,
 )
+from appkit_commons.configuration.secret_backends.env import env_var_name
 
 NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,126}$")
 _PLATFORM_PROVIDERS = {"darwin": "macos", "win32": "windows"}
@@ -89,10 +90,6 @@ def resolve_provider(explicit: str | None, platform: str = sys.platform) -> str:
         "No local secret store on this platform; "
         "use --provider appkit_vault|azure|macos|windows."
     )
-
-
-def env_var_name(name: str) -> str:
-    return re.sub(r"[-.]", "_", name).upper()
 
 
 def export_line(name: str, value: str, shell: Shell) -> str:

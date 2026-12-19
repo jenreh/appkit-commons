@@ -3,7 +3,7 @@ name: appkit-commons
 description: >
   appkit-commons usage patterns: configuration (YAML profiles, env overrides, secrets),
   service registry, repository pattern, database entities, custom column types
-  (EncryptedString, ArrayType), scheduler (APScheduler, PGQueuer), ASGI middleware
+  (EncryptedString, ArrayType), scheduler (PGQueuer, APScheduler), ASGI middleware
   (ForceHTTPSMiddleware, SecurityHeadersMiddleware), and serving apps
   below a shared-origin path prefix (frontend_path, public_path, cookie and storage
   key prefixes, OAuth redirect URLs). Apply automatically when adding new features,
@@ -417,7 +417,10 @@ The `# Revises:` comment in the module docstring must match `down_revision`.
 
 ## 6. Scheduler
 
-Two backends: `APScheduler` (distributed-safe, default) and `PGQueuerScheduler`.
+Two backends. Both need PostgreSQL and run each job on only one node.
+
+- `PGQueuerScheduler` (`pgqueuer` extra): the default, because it is a stable release, upgrades its own tables and has no open advisory. Minute precision, always UTC.
+- `APScheduler` (`apscheduler` extra): only for seconds or exact calendar intervals. Pre-release with an open advisory (`PYSEC-2026-282`).
 
 ### Define a scheduled service
 
@@ -462,9 +465,9 @@ CalendarIntervalTrigger(months=1, start_date=date(2026, 1, 1))  # 1st of each mo
 ### Register and start
 
 ```python
-from appkit_commons.scheduler import APScheduler
+from appkit_commons.scheduler import PGQueuerScheduler
 
-scheduler = APScheduler()
+scheduler = PGQueuerScheduler()
 scheduler.add_service(NightlyCleanupService())
 service_registry().register(scheduler)
 
@@ -475,7 +478,7 @@ await scheduler.start()
 await scheduler.shutdown()
 ```
 
-`APScheduler` auto-configures from `DatabaseConfig`. In multi-node deployments it coordinates via the SQL datastore so each job runs on only one node. Uses `PsycopgEventBroker` for real-time scheduling when PostgreSQL is available.
+Both backends read `DatabaseConfig` and create their tables on start. `PGQueuerScheduler` also upgrades its tables and turns every trigger into cron: seconds, `start_time`, `end_time` and `timezone` are ignored.
 
 ---
 

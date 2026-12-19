@@ -3,7 +3,7 @@
 
 Rulesets and security settings are repository settings, not files, so they have
 to be set through the API once the repository exists. This script does that, and
-running it again is safe. scripts/github_publish.py runs it after the first push.
+running it again is safe.
 
   Repository   delete head branches after merge, merge commits only,
                read-only GITHUB_TOKEN by default, Actions cannot approve PRs
