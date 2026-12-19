@@ -14,14 +14,21 @@ PostgreSQL.
 
 Without its extra, a backend is `None`.
 
-`APScheduler` creates its tables itself. For `PGQueuerScheduler`, create them once
-before the first start:
+Both backends create their tables when they start. `PGQueuerScheduler` also
+upgrades them after an update of PGQueuer. Several instances can start at the same
+time, and no table or column is dropped.
+
+The database user therefore needs the right to create and change tables. To keep
+that right away from your application, run this with another user before you start
+a new version:
 
 ```sh
-uv run pgq --pg-dsn "postgresql://<user>:<password>@<host>/<database>" install
+uv run pgq --pg-dsn "postgresql://<user>:<password>@<host>/<database>" upgrade
 ```
 
-If you use migrations, `uv run pgq sql install` prints the SQL instead.
+> [!NOTE]
+> An upgrade can lock the PGQueuer tables for a while if they hold many rows. Add
+> `--plan` to the command to see the changes first.
 
 ## Write a job
 
