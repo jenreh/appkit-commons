@@ -2,7 +2,10 @@
 
 Shared configuration, secrets, database and scheduling utilities for AppKit apps.
 Published on PyPI and used by appkit and other apps.
-Usage patterns: the `appkit-commons` skill. Notes: docs/developer/.
+Usage patterns: agent-plugin/skills/appkit-commons/SKILL.md. Notes: docs/developer/.
+`agent-plugin/` is the published agent plugin, not a skill of this repository. Update
+it when the public API changes, then run `task skill:sync` to copy it into the
+`jenreh-python` plugin.
 
 ## Before you write code
 - Never guess. If you are unsure about a library, API, tool or behavior, read
@@ -17,8 +20,7 @@ Usage patterns: the `appkit-commons` skill. Notes: docs/developer/.
 - Add dependencies with `uv add`, so uv.lock stays in step.
 
 ## Things the code doesn't tell you
-- The package supports Python 3.13, although development uses 3.14. Don't use
-  3.14-only syntax.
+- The package requires Python 3.14 or newer.
 - Optional dependencies are imported lazily or live in their own module. A base
   install must import without the extras.
 - Grep sibling projects before you remove or rename public API.

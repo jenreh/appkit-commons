@@ -1,7 +1,4 @@
-from __future__ import annotations
-
 from enum import StrEnum
-from typing import Generic, TypeVar
 
 from pydantic import Field
 
@@ -70,10 +67,7 @@ class ApplicationConfig(BaseConfig):
     database: DatabaseConfig | None = Field(default=None, alias="database")
 
 
-T = TypeVar("T", bound=ApplicationConfig)
-
-
-class Configuration(BaseConfig, Generic[T]):  # noqa: UP046
+class Configuration[T: ApplicationConfig](BaseConfig):
     profile: str
     server: ServerConfig | None = Field(default=None, alias="server")
     reflex: ReflexConfig | None = Field(default=None, alias="reflex")

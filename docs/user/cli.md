@@ -67,7 +67,7 @@ appkit-secrets import-env --prune
 | Option | Does |
 | --- | --- |
 | `--env-file` | File to read, default `.env` |
-| `--include <name>` | Also imports this name |
+| `--include <name>` | Also imports this name. Tab completion suggests the keys of `.env` that the configuration doesn't name |
 | `--overwrite` | Replaces secrets that exist |
 | `--dry-run` | Only shows what would happen |
 | `--prune` | Removes the lines that are now in the store from the file |
@@ -80,7 +80,16 @@ appkit-secrets import-env --prune
 
 ## Tab completion
 
-Add the line for your shell to its start file.
+Let the command set up your current shell, then restart the terminal:
+
+```sh
+appkit-secrets --install-completion
+```
+
+It writes the script and adds it to your shell's start file.
+`--show-completion` prints the script instead.
+
+To set it up yourself, add the line for your shell to its start file.
 
 ```sh
 eval "$(appkit-secrets completion zsh)"      # ~/.zshrc, after compinit

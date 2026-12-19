@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "appkit-commons",
+  "version": "1.24.0",
+  "description": "appkit-commons usage patterns: configuration, secrets, database, scheduler, ASGI middleware and path prefixes.",
+  "author": {
+    "name": "Jens Rehpöhler"
+  },
+  "homepage": "https://github.com/jenreh/appkit-commons",
+  "repository": "https://github.com/jenreh/appkit-commons",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "appkit",
+    "python"
+  ]
+}

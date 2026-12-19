@@ -73,6 +73,28 @@ def select(
     return list(items.values()), missing
 
 
+def complete_include(ctx: typer.Context, incomplete: str) -> list[str]:
+    """
+    Secret names for `--include`: the keys of the dotenv file that the
+    configuration does not reference. Runs on <TAB>, so it must never raise.
+    """
+    env_file = Path(ctx.params.get("env_file") or ".env")
+    config_dir = Path(ctx.params.get("config_dir") or Path.cwd() / "configuration")
+    try:
+        values = dotenv_values(env_file)
+        wanted = required_secret_names(config_dir, [], all_profiles=True)
+    except Exception:  # noqa: BLE001
+        return []
+    taken = wanted | set(ctx.params.get("include") or [])
+    names = set()
+    for key, value in values.items():
+        name = key.lower().replace("_", "-")
+        # Only names under which `select` finds this key again.
+        if value is not None and key in env_candidates(name):
+            names.add(name)
+    return sorted(name for name in names - taken if name.startswith(incomplete))
+
+
 def _store_value(store: SecretStore, item: Item, *, seed: bool) -> None:
     if seed and isinstance(store, AzureKeyVaultStore):
         store.set(item.name, item.value, tags={"seeded": item.origin})
@@ -149,7 +171,10 @@ def register(
         ),
         include: Annotated[
             list[str] | None,
-            typer.Option(help="Also import this name (repeatable)."),
+            typer.Option(
+                help="Also import this name (repeatable).",
+                autocompletion=complete_include,
+            ),
         ] = None,
         overwrite: Annotated[
             bool, typer.Option("--overwrite", help="Replace existing secrets.")

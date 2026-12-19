@@ -24,7 +24,7 @@ ITEM_NOT_FOUND = 44
 _ATTRIBUTE = re.compile(r'^\s+"(acct|svce)"<blob>=(.*)$')
 _CLASS = re.compile(r"^class: ")
 
-Runner = Callable[..., subprocess.CompletedProcess[Any]]
+type Runner = Callable[..., subprocess.CompletedProcess[Any]]
 
 
 def _decode_attribute(raw: str) -> str | None:

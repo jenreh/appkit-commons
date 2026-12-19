@@ -1,6 +1,6 @@
 import logging
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from appkit_commons.configuration.configuration import (
@@ -9,9 +9,6 @@ if TYPE_CHECKING:
     )
 
 logger = logging.getLogger(__name__)
-
-T = TypeVar("T")
-ConfigT = TypeVar("ConfigT", bound="ApplicationConfig")
 
 
 class ServiceRegistry:
@@ -97,9 +94,9 @@ class ServiceRegistry:
                         "Failed to access annotated attribute %s: %s", attr_name, str(e)
                     )
 
-    def configure(
+    def configure[ConfigT: ApplicationConfig](
         self, app_config_class: type[ConfigT], env_file: str = ".env"
-    ) -> "Configuration[ConfigT]":
+    ) -> Configuration[ConfigT]:
         """Configure and register the application configuration."""
         from appkit_commons.configuration.configuration import (  # noqa: PLC0415
             Configuration,
@@ -139,7 +136,7 @@ class ServiceRegistry:
         self._instances[instance_type] = instance
         logger.debug("Registered instance of type %s", instance_type.__name__)
 
-    def register_as(self, instance_type: type[T], instance: T) -> None:
+    def register_as[T](self, instance_type: type[T], instance: T) -> None:
         """Register an initialized instance with a specific type as the key."""
         if instance_type in self._instances:
             logger.warning(
@@ -149,7 +146,7 @@ class ServiceRegistry:
         self._instances[instance_type] = instance
         logger.debug("Registered instance as type %s", instance_type.__name__)
 
-    def get(self, instance_type: type[T]) -> T:
+    def get[T](self, instance_type: type[T]) -> T:
         """Retrieve a registered instance by its class type.
 
         Raises:
@@ -165,7 +162,7 @@ class ServiceRegistry:
             )
         return cast(T, instance)
 
-    def unregister(self, instance_type: type[T]) -> None:
+    def unregister[T](self, instance_type: type[T]) -> None:
         """Remove an instance from the registry by its class type."""
         if instance_type in self._instances:
             del self._instances[instance_type]
@@ -179,7 +176,7 @@ class ServiceRegistry:
         """Get a list of all registered class types."""
         return list(self._instances.keys())
 
-    def has(self, instance_type: type[T]) -> bool:
+    def has[T](self, instance_type: type[T]) -> bool:
         """Check if an instance is registered for the given class type."""
         return instance_type in self._instances
 

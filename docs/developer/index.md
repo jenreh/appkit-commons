@@ -16,7 +16,7 @@ the secret scan.
 
 ## Rules
 
-- Support Python 3.13. Development uses 3.14.
+- Support Python 3.14 and newer.
 - Coverage stays at 80% or more.
 - A base install imports without the extras.
 - Commits follow Conventional Commits, branch names follow

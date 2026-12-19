@@ -6,7 +6,7 @@
 
   ![Version](https://img.shields.io/badge/version-1.24.0-blue)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/jenreh/appkit-commons/blob/main/LICENSE.md)
-  [![Python](https://img.shields.io/badge/python-3.13%2B-orange)](https://www.python.org)
+  [![Python](https://img.shields.io/badge/python-3.14%2B-orange)](https://www.python.org)
 
   [Quick start](#quick-start) • [User guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) • [Developer guide](https://github.com/jenreh/appkit-commons/blob/main/docs/developer/index.md) • [Branching](#branching)
 
@@ -55,6 +55,17 @@ configuration = service_registry().configure(ApplicationConfig)
 
 with get_session_manager().session() as session:
     print(session.execute(text("select 1")).scalar())
+```
+
+## Agent skill
+
+This repository is a plugin marketplace with one plugin, `appkit-commons`, which teaches
+coding agents how to use the package. The plugin lives in `agent-plugin/` and follows the
+[Agent Plugins](https://agent-plugins.org) standard. In Claude Code:
+
+```text
+/plugin marketplace add jenreh/appkit-commons
+/plugin install appkit-commons@appkit-commons
 ```
 
 ## Documentation
