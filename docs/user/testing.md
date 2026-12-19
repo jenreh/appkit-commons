@@ -1,26 +1,49 @@
 # Testing your app
 
-`appkit_commons.testing` is a pytest plugin. Install its requirements as
-development dependencies:
+appkit-commons includes a pytest plugin. It gives your tests an empty database
+in memory and secrets from the environment.
+
+## Set up
+
+Install the test tools:
 
 ```sh
 uv add --dev pytest pytest-asyncio faker aiosqlite
 ```
 
-Register it in the root `conftest.py`:
+Add the plugin to the `conftest.py` in your project folder:
 
 ```python
 pytest_plugins = ["appkit_commons.testing"]
 ```
 
-Importing it registers an in-memory SQLite `DatabaseConfig` with a test key and
-a `ReflexConfig`.
+The plugin registers settings for an in-memory SQLite database with a test
+encryption key, and default Reflex settings. You don't need a configuration
+file for them.
 
-| Fixture | Gives |
+## Use a fixture
+
+Name a fixture as an argument of your test.
+
+```python
+import pytest
+from sqlalchemy import text
+
+
+@pytest.mark.asyncio
+async def test_query(async_session):
+    result = await async_session.execute(text("select 1"))
+
+    assert result.scalar() == 1
+```
+
+| Fixture | Gives you |
 | --- | --- |
-| `async_engine`, `async_session_factory`, `async_session` | SQLite database with the tables of `Base` |
-| `clean_service_registry` | Empty registry, restored after the test |
+| `async_session` | A session on an empty database with the tables of `Base` |
+| `async_engine`, `async_session_factory` | The engine and session factory behind it |
+| `clean_service_registry` | An empty registry. The old one comes back after the test |
 | `mock_secret_provider`, `mock_secrets` | Secrets from the environment |
-| `faker_instance`, `temp_dir`, `captured_logs` | Test data, folder and log capture |
+| `faker_instance`, `temp_dir`, `captured_logs` | Test data, a folder and the log output |
 
-`set_public_path_prefix` needs Reflex.
+For a Reflex app, `set_public_path_prefix(monkeypatch, "/knai")` serves it below
+a path for one test.

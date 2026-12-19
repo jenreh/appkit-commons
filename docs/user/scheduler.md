@@ -1,7 +1,32 @@
 # Scheduler
 
-A job is a `ScheduledService` with a `job_id`, a trigger and an async
-`execute` method.
+Run jobs on a schedule, e.g. a cleanup every night. The scheduler needs
+PostgreSQL.
+
+![Both backends take the same ScheduledService and keep the schedules in PostgreSQL. PGQueuerScheduler turns the trigger into cron, APScheduler keeps it as it is](../diagrams/scheduler-backends.svg)
+
+## Choose a backend
+
+| Backend | Extra | Choose it when |
+| --- | --- | --- |
+| `PGQueuerScheduler` | `pgqueuer` | Minute precision is enough. It reconnects after a lost connection |
+| `APScheduler` | `apscheduler` | You need seconds or calendar intervals. It uses a pre-release of APScheduler 4 |
+
+Without its extra, a backend is `None`.
+
+`APScheduler` creates its tables itself. For `PGQueuerScheduler`, create them once
+before the first start:
+
+```sh
+uv run pgq --pg-dsn "postgresql://<user>:<password>@<host>/<database>" install
+```
+
+If you use migrations, `uv run pgq sql install` prints the SQL instead.
+
+## Write a job
+
+A job is a `ScheduledService` with a `job_id`, a trigger and an async `execute`
+method.
 
 ```python
 from appkit_commons.scheduler import CronTrigger, PGQueuerScheduler, ScheduledService
@@ -17,32 +42,53 @@ class Cleanup(ScheduledService):
 
     async def execute(self) -> None:
         ...
+```
 
+## Start and stop
 
+Start the scheduler when your application starts, and stop it when it ends. It
+uses the database settings of your configuration.
+
+```python
 scheduler = PGQueuerScheduler()
 scheduler.add_service(Cleanup())
 await scheduler.start()
+
 # at shutdown
 await scheduler.shutdown()
 ```
 
-Both backends use the registered `DatabaseConfig` and need PostgreSQL.
-
-| Backend | Extra | Notes |
-| --- | --- | --- |
-| `APScheduler` | `apscheduler` | Uses APScheduler 4 (pre-release). If it cannot reach the database, it falls back to memory, which only suits a single instance |
-| `PGQueuerScheduler` | `pgqueuer` | Converts every trigger to cron, reconnects after a lost connection |
-
-Without its extra, the backend is `None`.
-
-> [!WARNING]
-> APScheduler 4.0.0a6 has the advisory `PYSEC-2026-282` (code execution through
-> deserialization) and no fixed release. It needs write access to the job store,
-> so only the application should be able to write to that database.
-
 ## Triggers
 
-`CronTrigger`, `IntervalTrigger` and `CalendarIntervalTrigger` describe when a
-job runs. Cron has no seconds, years or ISO weeks, so `PGQueuerScheduler` logs a
-warning and ignores them. An interval that cron cannot express is approximated,
-also with a warning.
+| Trigger | Example |
+| --- | --- |
+| `CronTrigger` | `CronTrigger(hour=3, minute=0)`, every day at 3:00 |
+| `IntervalTrigger` | `IntervalTrigger(minutes=5)`, every 5 minutes |
+| `CalendarIntervalTrigger` | `CalendarIntervalTrigger(months=1)`, every month at midnight |
+
+> [!IMPORTANT]
+> The backends use different time zones. `PGQueuerScheduler` always runs in UTC,
+> so `hour=3` means 3:00 UTC. `APScheduler` uses the local time zone of the
+> server, or the `timezone` you give to a `CronTrigger` or
+> `CalendarIntervalTrigger`.
+
+Set `start_date` on a `CalendarIntervalTrigger` that counts weeks, months or
+years. Its day decides when the job runs. Without it, the day you start the
+application is used.
+
+`PGQueuerScheduler` turns every trigger into a cron expression. Cron has no
+seconds, years or ISO weeks, so the scheduler ignores them and logs a warning.
+It also ignores `start_time`, `end_time`, `timezone` and `jitter`, and it
+approximates an interval that cron can't express. Both log a warning, but for a
+`CalendarIntervalTrigger` the end date and time zone are ignored without one.
+
+## APScheduler and security
+
+If no database settings are registered, `APScheduler` logs an error and keeps its
+jobs in memory. Use that only with a single instance of your application. If the
+database is configured but can't be reached, `start` raises an exception.
+
+> [!WARNING]
+> APScheduler 4.0.0a6 has the advisory `PYSEC-2026-282`, and there is no fixed
+> release. Someone who can write to the job database can run code in your
+> application. Make sure only your application can write to it.
