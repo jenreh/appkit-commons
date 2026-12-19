@@ -56,14 +56,3 @@ as `/knai`. The prefix is Reflex's `frontend_path`. Without Reflex it is empty.
 | `strip_public_prefix("/knai/login")` | `/login` |
 | `public_url("https://example.com", "/login")` | `https://example.com/knai/login` |
 | `default_session_cookie_name()` | `knai_session` |
-
-## OpenAI clients
-
-With the `openai` extra, `OpenAIClientService` builds `AsyncOpenAI` clients for
-OpenAI and Azure OpenAI.
-
-```python
-from appkit_commons.ai.openai_client_service import OpenAIClientService
-
-client = OpenAIClientService(api_key=key).create_client()
-```

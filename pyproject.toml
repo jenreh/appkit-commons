@@ -28,9 +28,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-apscheduler = ["apscheduler[psycopg]>=4.0.0a6"]
+# APScheduler 4.0.0a6 imports sniffio without declaring it.
+apscheduler = ["apscheduler[psycopg]>=4.0.0a6", "sniffio>=1.3"]
 pgqueuer = ["pgqueuer>=2.3.1", "psycopg>=3.2"]
-openai = ["openai>=2.0"]
 azure = ["azure-identity>=1.27.0", "azure-keyvault-secrets>=4.12.0"]
 aws = ["boto3[crt]>=1.44.23"]
 windows = ["pywin32>=311; sys_platform == 'win32'"]
@@ -38,7 +38,7 @@ cli = ["typer>=0.12"]
 
 [dependency-groups]
 dev = [
-    "appkit-commons[apscheduler,pgqueuer,openai,azure,aws,cli]",
+    "appkit-commons[apscheduler,pgqueuer,azure,aws,cli]",
     "aiosqlite>=0.22.1",
     "bump-my-version>=1.8.1",
     "faker>=40.0",

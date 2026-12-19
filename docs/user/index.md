@@ -14,7 +14,6 @@ Features with heavy dependencies are extras:
 | --- | --- |
 | `apscheduler` | The APScheduler backend of the scheduler |
 | `pgqueuer` | The PGQueuer backend of the scheduler |
-| `openai` | `appkit_commons.ai.openai_client_service` |
 | `azure` | Azure Key Vault and appkit-vault secrets |
 | `aws` | AWS SSM Parameter Store secrets |
 | `windows` | Windows Credential Manager secrets |
