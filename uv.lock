@@ -119,7 +119,7 @@ requires-dist = [
     { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'windows'", specifier = ">=311" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "sniffio", marker = "extra == 'apscheduler'", specifier = ">=1.3" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.9" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "sqlalchemy-utils", specifier = ">=0.43.0" },
     { name = "starlette", specifier = ">=1.10.0" },
     { name = "typer", marker = "extra == 'cli'", specifier = ">=0.12" },

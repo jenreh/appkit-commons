@@ -23,7 +23,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
     "sqlalchemy-utils>=0.43.0",
-    "sqlalchemy[asyncio]>=2.1.9",
+    "sqlalchemy[asyncio]>=2.1.10",
     "starlette>=1.10.0",
 ]
 
