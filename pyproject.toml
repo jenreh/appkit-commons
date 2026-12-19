@@ -3,7 +3,7 @@ name = "appkit-commons"
 version = "1.24.0"
 description = "Shared configuration, secrets, database and scheduling utilities for AppKit apps"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 license = { text = "MIT" }
 authors = [{ name = "Jens Rehpöhler" }]
 keywords = ["configuration", "secrets", "sqlalchemy", "scheduler", "reflex", "appkit"]
@@ -12,6 +12,7 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
@@ -107,7 +108,7 @@ replace = '  ![Version](https://img.shields.io/badge/version-{new_version}-blue)
 cache-dir = ".cache/ruff"
 indent-width = 4
 line-length = 88
-target-version = "py313"
+target-version = "py314"
 extend-exclude = [
     ".agents",
     ".cache",
@@ -119,6 +120,10 @@ extend-exclude = [
     "dist",
     "docs",
 ]
+
+# CI and users run these with the system Python, which can be older than 3.14.
+[tool.ruff.per-file-target-version]
+"scripts/*.py" = "py310"
 
 [tool.ruff.lint]
 extend-select = ["I"]
@@ -233,7 +238,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 # Type checking with `ty` (Astral). Run via `task typecheck` (uv run ty check).
 [tool.ty.environment]
-python-version = "3.13"
+python-version = "3.14"
 
 [tool.ty.src]
 exclude = [

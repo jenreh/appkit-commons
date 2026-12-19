@@ -1,7 +1,7 @@
 # Get started
 
 appkit-commons gives a Python application its settings, secrets, database
-access and scheduled jobs. You need Python 3.13 or newer. This page takes you
+access and scheduled jobs. You need Python 3.14 or newer. This page takes you
 from installation to a first running application.
 
 ## 1. Install

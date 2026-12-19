@@ -17,8 +17,7 @@ Usage patterns: the `appkit-commons` skill. Notes: docs/developer/.
 - Add dependencies with `uv add`, so uv.lock stays in step.
 
 ## Things the code doesn't tell you
-- The package supports Python 3.13, although development uses 3.14. Don't use
-  3.14-only syntax.
+- The package requires Python 3.14 or newer.
 - Optional dependencies are imported lazily or live in their own module. A base
   install must import without the extras.
 - Grep sibling projects before you remove or rename public API.
