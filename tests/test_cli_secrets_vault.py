@@ -1,6 +1,7 @@
 """`appkit-secrets` with the vault: login, masked list, import-env."""
 
 import stat
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs
@@ -432,8 +433,9 @@ class TestImportEnv:
         )
         backup = files / ".env.bak"
         assert backup.read_text() == DOTENV
-        assert stat.S_IMODE(backup.stat().st_mode) == 0o600
-        assert stat.S_IMODE((files / ".env").stat().st_mode) == 0o600
+        if sys.platform != "win32":  # no POSIX file modes there
+            assert stat.S_IMODE(backup.stat().st_mode) == 0o600
+            assert stat.S_IMODE((files / ".env").stat().st_mode) == 0o600
 
     def test_prune_keeps_earlier_backups(self, files: Path, store: MemoryStore) -> None:
         (files / ".env.bak").write_text("older")

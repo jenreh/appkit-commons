@@ -150,7 +150,8 @@ class TestCompletionValues:
     ) -> None:
         write_config(tmp_path, "config.staging.yaml", {})
 
-        line = f"appkit-secrets check --config-dir {tmp_path} --profiles s"
+        # The completion splits the line like a POSIX shell, which eats backslashes.
+        line = f"appkit-secrets check --config-dir {tmp_path.as_posix()} --profiles s"
         assert complete(line) == ["staging"]
 
     def test_store_errors_complete_nothing(

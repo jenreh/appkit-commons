@@ -1,6 +1,7 @@
 """The client side of the local vault: host check, login cache, credential, store."""
 
 import stat
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -141,8 +142,9 @@ class TestTokenCache:
         path = config_dir / "credentials.json"
 
         assert cache.load(URL) == entry(NOW)
-        assert stat.S_IMODE(path.stat().st_mode) == 0o600
-        assert stat.S_IMODE(config_dir.stat().st_mode) == 0o700
+        if sys.platform != "win32":  # no POSIX file modes there
+            assert stat.S_IMODE(path.stat().st_mode) == 0o600
+            assert stat.S_IMODE(config_dir.stat().st_mode) == 0o700
 
     def test_delete(self) -> None:
         cache = TokenCache()

@@ -1,6 +1,7 @@
 """Tests for configuration modules."""
 
 import os
+import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -214,6 +215,9 @@ class TestGetSecretFromEnv:
         ):
             _get_secret_from_env("nonexistent")
 
+    @pytest.mark.skipif(
+        sys.platform == "win32", reason="Windows ignores the case of variable names"
+    )
     def test_get_secret_prefers_direct_lookup(self) -> None:
         """_get_secret_from_env prefers direct key over transformations."""
         # Arrange

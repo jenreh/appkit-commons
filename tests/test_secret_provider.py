@@ -1,6 +1,7 @@
 """Tests for SecretProvider secret management."""
 
 import os
+import sys
 from unittest.mock import patch
 
 import pytest
@@ -148,6 +149,9 @@ class TestSecretProviderEnv:
         # Assert
         assert value == ""
 
+    @pytest.mark.skipif(
+        sys.platform == "win32", reason="Windows ignores the case of variable names"
+    )
     def test_get_secret_from_env_priority_order(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -551,6 +555,9 @@ class TestSecretProvider:
         # Assert
         assert value == ""
 
+    @pytest.mark.skipif(
+        sys.platform == "win32", reason="Windows ignores the case of variable names"
+    )
     def test_get_secret_from_env_priority_order(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
