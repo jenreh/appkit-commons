@@ -54,7 +54,9 @@ class BaseConfig(BaseSettings):
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
         profiles: list[str] = [
-            profile.strip() for profile in os.getenv("PROFILES", "").split(",")
+            profile.strip()
+            for profile in os.getenv("PROFILES", "").split(",")
+            if profile.strip()
         ]
         logger.debug("Active profiles: \x1b[31;1m%s\x1b[0m", profiles)
 
