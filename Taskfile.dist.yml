@@ -59,6 +59,12 @@ tasks:
     desc: Install the agent plugins from .claude/settings.json (claude)
     cmd: uv run --no-sync python scripts/install_agent_plugins.py
 
+  skill:sync:
+    desc: Copy the appkit-commons skill into the jenreh-python plugin of agent-skills
+    vars:
+      AGENT_SKILLS_DIR: '{{.AGENT_SKILLS_DIR | default (print .HOME "/Workspace/templates/agent-skills")}}'
+    cmd: uv run --no-sync python scripts/sync_agent_skill.py "{{.AGENT_SKILLS_DIR}}"
+
   sync:
     desc: Install all dependencies (including the dev group) with uv
     aliases: [install]

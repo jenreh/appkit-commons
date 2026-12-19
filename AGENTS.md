@@ -4,7 +4,8 @@ Shared configuration, secrets, database and scheduling utilities for AppKit apps
 Published on PyPI and used by appkit and other apps.
 Usage patterns: agent-plugin/skills/appkit-commons/SKILL.md. Notes: docs/developer/.
 `agent-plugin/` is the published agent plugin, not a skill of this repository. Update
-it when the public API changes.
+it when the public API changes, then run `task skill:sync` to copy it into the
+`jenreh-python` plugin.
 
 ## Before you write code
 - Never guess. If you are unsure about a library, API, tool or behavior, read
