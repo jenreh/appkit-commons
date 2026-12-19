@@ -65,7 +65,6 @@
 		"initialize environment": "bash ./.devcontainer/post-create.sh"
 	},
 	"postAttachCommand": {
-		"install dependencies": "uv sync",
-		"install agent plugins": "task agents:plugins"
+		"install dependencies": "uv sync"
 	}
 }
