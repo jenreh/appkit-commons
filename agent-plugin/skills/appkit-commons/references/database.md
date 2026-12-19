@@ -29,9 +29,7 @@ class AccountRepository(BaseRepository[Account, AsyncSession]):
     def model_class(self) -> type[Account]:
         return Account
 
-    async def find_by_email(
-        self, session: AsyncSession, email: str
-    ) -> Account | None:
+    async def find_by_email(self, session: AsyncSession, email: str) -> Account | None:
         result = await session.execute(select(Account).where(Account.email == email))
         return result.scalars().first()
 
