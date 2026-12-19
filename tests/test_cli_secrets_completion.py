@@ -125,6 +125,52 @@ class TestCompletionValues:
             "mn-prod",
         ]
 
+    def test_include_suggests_unreferenced_env_keys(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Arrange: MN_DB_HOST is referenced, so import-env takes it anyway.
+        write_config(
+            tmp_path / "configuration", "config.yaml", {"db": "secret:mn-db-host"}
+        )
+        (tmp_path / ".env").write_text(
+            "MN_DB_HOST=a\nMN_API_KEY=hidden\nmn-token=b\nMixed_Case=c\nNOVALUE\n",
+            encoding="utf-8",
+        )
+        monkeypatch.chdir(tmp_path)
+
+        # Act & Assert
+        assert complete("appkit-secrets import-env --include ") == [
+            "mn-api-key",
+            "mn-token",
+        ]
+        assert complete(
+            "appkit-secrets import-env --include mn-token --include mn-"
+        ) == ["mn-api-key"]
+
+    def test_include_uses_given_env_file_and_config_dir(self, tmp_path: Path) -> None:
+        write_config(tmp_path / "conf", "config.yaml", {"a": "secret:mn-a"})
+        env_file = tmp_path / "prod.env"
+        env_file.write_text("MN_A=1\nMN_B=2\n", encoding="utf-8")
+
+        line = (
+            f"appkit-secrets import-env --env-file {env_file.as_posix()} "
+            f"--config-dir {(tmp_path / 'conf').as_posix()} --include "
+        )
+
+        assert complete(line) == ["mn-b"]
+
+    def test_include_completes_nothing_on_errors(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        write_config(tmp_path / "configuration", "config.yaml", {})
+        (tmp_path / "configuration" / "config.yaml").write_text(
+            "a: [", encoding="utf-8"
+        )
+        (tmp_path / ".env").write_text("MN_B=2\n", encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+
+        assert complete("appkit-secrets import-env --include ") == []
+
     def test_profiles_complete_after_last_comma(
         self,
         opened: list[tuple[str, str]],
