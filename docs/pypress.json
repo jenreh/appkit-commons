@@ -1,0 +1,43 @@
+{
+  "title": "appkit-commons",
+  "description": "Shared configuration, secrets, database and scheduling utilities for AppKit apps",
+  "styles": ["custom.css"],
+  "themeConfig": {
+    "nav": [
+      { "text": "User", "link": "/user/", "activeMatch": "^/user/" },
+      { "text": "Developer", "link": "/developer/", "activeMatch": "^/developer/" }
+    ],
+    "sidebar": {
+      "/": [{ "text": "appkit-commons", "link": "/" }],
+      "/user/": [
+        {
+          "text": "User",
+          "items": [
+            { "text": "Get started", "link": "/user/" },
+            { "text": "Configuration", "link": "/user/configuration" },
+            { "text": "Secrets", "link": "/user/secrets" },
+            { "text": "appkit-secrets CLI", "link": "/user/cli" },
+            { "text": "Database", "link": "/user/database" },
+            { "text": "Scheduler", "link": "/user/scheduler" },
+            { "text": "Web utilities", "link": "/user/web" },
+            { "text": "Testing your app", "link": "/user/testing" }
+          ]
+        }
+      ],
+      "/developer/": [
+        {
+          "text": "Developer",
+          "items": [
+            { "text": "Overview", "link": "/developer/" },
+            { "text": "Architecture", "link": "/developer/architecture" },
+            { "text": "Release", "link": "/developer/release" }
+          ]
+        }
+      ]
+    },
+    "socialLinks": [
+      { "icon": "github", "link": "https://github.com/jenreh/appkit-commons" }
+    ],
+    "footer": { "message": "Released under the MIT License." }
+  }
+}

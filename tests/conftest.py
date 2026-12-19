@@ -19,7 +19,7 @@ pytest_plugins = ["appkit_commons.testing"]
 
 
 @pytest.fixture
-def temp_yaml_file(tmp_path: Path) -> Generator[Path, None, None]:
+def temp_yaml_file(tmp_path: Path) -> Generator[Path]:
     """Create a temporary YAML file for testing configuration loading."""
 
     def _create_yaml(data: dict[str, Any]) -> Path:

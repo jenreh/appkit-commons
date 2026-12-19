@@ -64,7 +64,7 @@ def get_session_manager() -> SessionManager:
 
 
 @contextlib.asynccontextmanager
-async def get_asyncdb_session() -> AsyncGenerator[AsyncSession, None]:
+async def get_asyncdb_session() -> AsyncGenerator[AsyncSession]:
     async with get_async_session_manager().session() as session:
         yield session
 

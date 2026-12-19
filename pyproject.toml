@@ -1,25 +1,21 @@
 [project]
 name = "appkit-commons"
 version = "1.24.0"
-description = "Add your description here"
+description = "Shared configuration, secrets, database and scheduling utilities for AppKit apps"
 readme = "README.md"
-authors = [{ name = "Jens Rehpöhler" }]
 requires-python = ">=3.13"
-keywords = [
-    "reflex",
-    "mantine",
-    "ui",
-    "components",
-    "web",
-]
+license = { text = "MIT" }
+authors = [{ name = "Jens Rehpöhler" }]
+keywords = ["configuration", "secrets", "sqlalchemy", "scheduler", "reflex", "appkit"]
 classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
     "Topic :: Software Development :: Libraries :: Python Modules",
-    "Topic :: Software Development :: User Interfaces",
+    "Typing :: Typed",
 ]
+
 dependencies = [
     "colorlog>=6.12.0",
     "cryptography>=51.0.1",
@@ -27,59 +23,271 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
     "sqlalchemy-utils>=0.43.0",
-    "sqlalchemy>=2.1.9",
+    "sqlalchemy[asyncio]>=2.1.9",
     "starlette>=1.10.0",
 ]
 
 [project.optional-dependencies]
-apscheduler = [
-    "apscheduler[psycopg]>=4.0.0a6",
-]
-pgqueuer = [
-    "pgqueuer>=2.3.1",
-]
-azure = [
-    "azure-identity>=1.27.0",
-    "azure-keyvault-secrets>=4.12.0",
-]
-aws = [
-    "boto3[crt]>=1.44.23",
-]
-windows = [
-    "pywin32>=311; sys_platform == 'win32'",
-]
-cli = [
-    "typer>=0.12",
+apscheduler = ["apscheduler[psycopg]>=4.0.0a6"]
+pgqueuer = ["pgqueuer>=2.3.1", "psycopg>=3.2"]
+openai = ["openai>=2.0"]
+azure = ["azure-identity>=1.27.0", "azure-keyvault-secrets>=4.12.0"]
+aws = ["boto3[crt]>=1.44.23"]
+windows = ["pywin32>=311; sys_platform == 'win32'"]
+cli = ["typer>=0.12"]
+
+[dependency-groups]
+dev = [
+    "appkit-commons[apscheduler,pgqueuer,openai,azure,aws,cli]",
+    "aiosqlite>=0.22.1",
+    "bump-my-version>=1.8.1",
+    "faker>=40.0",
+    "git-cliff>=2.14.2",
+    "pre-commit>=4.7.0",
+    "psycopg[binary]>=3.2",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-timeout>=2.4.0",
+    "reflex>=0.12.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+    "types-PyYAML>=6.0.12.20261113",
 ]
 
 [project.scripts]
 appkit-secrets = "appkit_commons.cli.secrets:main"
 
 [project.urls]
-Homepage = "https://github.com/jenreh/appkit"
-Documentation = "https://github.com/jenreh/appkit/tree/main/docs"
-Repository = "https://github.com/jenreh/appkit"
-Issues = "https://github.com/jenreh/appkit/issues"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-norecursedirs = [".cache", "__pycache__"]
-
-[tool.coverage.run]
-branch = true
-source = ["src/appkit_commons"]
-omit = ["*/tests/*"]
-
-[tool.coverage.report]
-fail_under = 80
-show_missing = true
-
-[tool.setuptools.packages.find]
-where = ["src"]
+Homepage = "https://github.com/jenreh/appkit-commons"
+Documentation = "https://github.com/jenreh/appkit-commons/tree/main/docs"
+Repository = "https://github.com/jenreh/appkit-commons"
+Issues = "https://github.com/jenreh/appkit-commons/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/appkit_commons"]
+packages = ["appkit_commons"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/appkit_commons", "README.md", "pyproject.toml"]
+
+[tool.bumpversion]
+commit = false
+current_version = "1.24.0"
+tag = false
+allow-dirty = false
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = '^version = "{current_version}"$'
+replace = 'version = "{new_version}"'
+regex = true
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'current_version = "{current_version}"'
+replace = 'current_version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "README.md"
+search = '  ![Version](https://img.shields.io/badge/version-{current_version}-blue)'
+replace = '  ![Version](https://img.shields.io/badge/version-{new_version}-blue)'
+[tool.ruff]
+cache-dir = ".cache/ruff"
+indent-width = 4
+line-length = 88
+target-version = "py313"
+extend-exclude = [
+    ".agents",
+    ".cache",
+    ".claude",
+    ".devcontainer",
+    ".github",
+    ".vscode",
+    "build",
+    "dist",
+    "docs",
+]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+ignore = [
+    "EM101",
+    "EM102",
+    "ISC001",
+    "N811",
+    "N818",
+    "PLR0913",
+    "PLR0917",
+    "PT011",
+    "PT012",
+    "RUF012",
+    "RUF100",
+    "SIM300",
+    "E501",
+    "B008",
+    "ASYNC240",
+    "PYI034",
+    "S101",
+    "PLR0912",
+    "ASYNC109",
+    "ARG001",
+    "PLR2004",
+    "PLW0603",
+    "PLC0415",
+    "SIM105",
+    "PLW2901",
+    "PLR0911",
+    "B017",
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+select = [
+    "A",
+    "ANN001",
+    "ANN201",
+    "ARG",
+    "ASYNC",
+    "B",
+    "C4",
+    "DTZ",
+    "E",
+    "EM",
+    "EXE",
+    "F",
+    "FIX",
+    "G",
+    "ICN",
+    "LOG",
+    "N",
+    "PERF",
+    "PIE",
+    "PL",
+    "PT",
+    "PTH",
+    "PYI",
+    "Q",
+    "RET",
+    "RUF",
+    "S",
+    "SIM",
+    "SLF",
+    "SLF001",
+    "T20",
+    "TID",
+    "UP",
+    "W",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "I001"]
+"test_**.py" = [
+    "S101",
+    "PLR2004",
+    "ANN001",
+    "S105",
+    "S106",
+    "SLF001",
+    "RET504",
+    "PERF401",
+    "E402",
+    "S501",
+    "S110",
+    "ARG002",
+    "ARG005",
+    "E741",
+    "RUF059",
+]
+# Command line scripts print their output and run tools with fixed arguments.
+"{scripts,terraform}/*.py" = ["T201", "S603", "S607"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+exclude = ["*.pyi"]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["appkit_commons"]
+
+[tool.pytest.ini_options]
+cache_dir = ".cache/pytest"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+# Type checking with `ty` (Astral). Run via `task typecheck` (uv run ty check).
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+exclude = [
+    ".agents",
+    ".cache",
+    ".claude",
+    ".venv",
+    "build",
+    "dist",
+]
+
+# Treat unresolved third-party imports as errors-off-by-default like mypy's
+# ignore_missing_imports; ty resolves imports from the project venv instead.
+[tool.ty.rules]
+import-not-found = "warn"
+
+# Rules these library typings trip over: dynamic trigger kwargs, a generic built at
+# runtime and the generator annotations of the context managers.
+[[tool.ty.overrides]]
+include = ["appkit_commons/**"]
+
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"
+invalid-type-form = "ignore"
+deprecated = "ignore"
+
+# Tests use fakes, partial entity construction and monkeypatching.
+[[tool.ty.overrides]]
+include = ["tests/**"]
+
+[tool.ty.overrides.rules]
+missing-union-attribute = "ignore"
+deprecated = "ignore"
+invalid-argument-type = "ignore"
+invalid-assignment = "ignore"
+missing-argument = "ignore"
+no-matching-overload = "ignore"
+missing-attribute = "ignore"
+invalid-type-form = "ignore"
+unsupported-operator = "ignore"
+not-iterable = "ignore"
+not-subscriptable = "ignore"
+invalid-explicit-return = "ignore"
+invalid-await = "ignore"
+invalid-attribute-access = "ignore"
+pydantic-discarded-extra-argument = "ignore"
+
+[tool.coverage.run]
+data_file = ".cache/coverage/.coverage"
+branch = true
+source = ["appkit_commons"]
+# Test fixtures for consumers, exercised by their test suites.
+omit = ["appkit_commons/testing.py"]
+
+[tool.coverage.report]
+exclude_lines = ["if TYPE_CHECKING:", "if __name__ == .__main__.:", "pragma: no cover"]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.coverage.xml]
+output = ".cache/coverage/coverage.xml"
+
+[tool.coverage.html]
+directory = ".cache/coverage/html"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"

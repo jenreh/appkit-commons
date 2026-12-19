@@ -58,9 +58,7 @@ class TestEncryptedString:
         return Fernet.generate_key().decode()
 
     @pytest.fixture
-    def encrypted_column(
-        self, cipher_key: str
-    ) -> Generator[EncryptedString, None, None]:
+    def encrypted_column(self, cipher_key: str) -> Generator[EncryptedString]:
         """Fixture providing an EncryptedString instance with get_cipher_key patched."""
         with patch("appkit_commons.database.entities.get_cipher_key") as mock_get_key:
             mock_get_key.return_value = cipher_key

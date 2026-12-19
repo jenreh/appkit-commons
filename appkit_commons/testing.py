@@ -75,7 +75,7 @@ if not _registry.has(ReflexConfig):
 # AuthenticationConfiguration is needed at module level by
 # appkit_user.authentication.states (imported transitively by many modules).
 try:
-    from appkit_user.configuration import AuthenticationConfiguration
+    from appkit_user.configuration import AuthenticationConfiguration  # ty: ignore[import-not-found]
 
     if not _registry.has(AuthenticationConfiguration):
         _registry.register(
@@ -114,7 +114,7 @@ def event_loop_policy() -> asyncio.AbstractEventLoopPolicy:
 
 
 @pytest.fixture(scope="session")
-def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
+def event_loop() -> Generator[asyncio.AbstractEventLoop]:
     """Create an event loop for the test session."""
     loop = asyncio.new_event_loop()
     yield loop
@@ -127,7 +127,7 @@ def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
 
 
 @pytest_asyncio.fixture
-async def async_engine() -> AsyncGenerator[AsyncEngine, None]:
+async def async_engine() -> AsyncGenerator[AsyncEngine]:
     """Create an async SQLite in-memory engine for testing.
 
     Uses StaticPool to ensure the same connection is reused,
@@ -178,7 +178,7 @@ def async_session_factory(
 @pytest_asyncio.fixture
 async def async_session(
     async_session_factory: async_sessionmaker[AsyncSession],
-) -> AsyncGenerator[AsyncSession, None]:
+) -> AsyncGenerator[AsyncSession]:
     """Provide an async session for each test.
 
     Each test gets a fresh session that's automatically rolled back
@@ -195,7 +195,7 @@ async def async_session(
 
 
 @pytest.fixture
-def clean_service_registry() -> Generator[ServiceRegistry, None, None]:
+def clean_service_registry() -> Generator[ServiceRegistry]:
     """Provide a clean service registry for each test.
 
     Saves the current registry state, clears it for the test, then restores
@@ -269,7 +269,7 @@ def temp_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture(autouse=True)
-def _ensure_caplog_propagation() -> Generator[None, None, None]:
+def _ensure_caplog_propagation() -> Generator[None]:
     """Ensure log records propagate to root logger for caplog capture.
 
     rxconfig.py calls init_logging() at import time, which loads

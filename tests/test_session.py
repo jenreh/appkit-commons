@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 @pytest.fixture(autouse=True)
-def clear_session_caches() -> Generator[None, None, None]:
+def clear_session_caches() -> Generator[None]:
     """Clear lru_cache for session manager functions."""
     get_async_session_manager.cache_clear()
     get_session_manager.cache_clear()
