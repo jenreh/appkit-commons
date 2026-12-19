@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" width="760" height="332" role="img" aria-labelledby="title desc">
+  <title id="title">What import-env does with each secret</title>
+  <desc id="desc">For each secret: name in the configuration files the command looks for a value in the .env file and then in the store. A new secret is imported, an equal one is unchanged, and a different one is skipped unless --overwrite is set.</desc>
+  <style>
+    .bg { fill: url(#paper); stroke: #e3e6ee; }
+    .zone { fill: #ffffff; fill-opacity: .55; stroke: #d5d9e4; stroke-dasharray: 2 4; }
+    .box { fill: #ffffff; stroke: #dde1ea; }
+    .main { fill: url(#ink); stroke: #1a2340; }
+    .stop { fill: #fdf5f4; stroke: #dcaea9; }
+    .rule { stroke: #c2a15f; stroke-width: 2; }
+    .line { fill: none; stroke: #7c859b; stroke-width: 1.3; }
+    .gold { stroke: #b08d48; }
+    .bad { stroke: #b8574e; }
+    .life { stroke: #d0d5e1; stroke-dasharray: 2 4; }
+    .dash { stroke-dasharray: 4 4; }
+    .tip { fill: #7c859b; }
+    .tip-gold { fill: #b08d48; }
+    .tip-bad { fill: #b8574e; }
+    text { font: 12.5px Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #5b6479; }
+    .title { font-size: 14.5px; font-weight: 600; fill: #182036; letter-spacing: -.1px; }
+    .label { font-size: 12px; fill: #454e65; }
+    .zone-name { font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; fill: #866a2e; }
+    .num { font-size: 12.5px; font-weight: 600; fill: #866a2e; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .main-title { fill: #ffffff; }
+    .main-text { fill: #c6cde0; }
+    .red { fill: #9c3f37; }
+    @media (prefers-color-scheme: dark) {
+      .bg { stroke: #2b3040; }
+      .p1 { stop-color: #1b1f2b; }
+      .p2 { stop-color: #14171f; }
+      .i1 { stop-color: #33416b; }
+      .i2 { stop-color: #232d4c; }
+      .zone { fill: #ffffff; fill-opacity: .025; stroke: #3b4257; }
+      .box { fill: #232836; stroke: #394056; }
+      .main { stroke: #5a6a9c; }
+      .stop { fill: #35252a; stroke: #8a5450; }
+      .rule { stroke: #d9b978; }
+      .line { stroke: #8d97b0; }
+      .gold { stroke: #d0ae69; }
+      .bad { stroke: #de8a82; }
+      .life { stroke: #3f465b; }
+      .tip { fill: #8d97b0; }
+      .tip-gold { fill: #d0ae69; }
+      .tip-bad { fill: #de8a82; }
+      text { fill: #a3acc2; }
+      .title { fill: #eef0f7; }
+      .label { fill: #c3cade; }
+      .zone-name, .num { fill: #d9b978; }
+      .main-title { fill: #ffffff; }
+      .main-text { fill: #c6cde0; }
+      .red { fill: #f0a7a0; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop class="p1" offset="0" stop-color="#fcfdfe"/><stop class="p2" offset="1" stop-color="#f3f5f9"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop class="i1" offset="0" stop-color="#2a3558"/><stop class="i2" offset="1" stop-color="#1a2340"/></linearGradient>
+    <filter id="lift" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#10182f" flood-opacity=".09"/></filter>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip" d="M0 1 L10 5 L0 9 z"/></marker>
+    <marker id="tip-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip-gold" d="M0 1 L10 5 L0 9 z"/></marker>
+    <marker id="tip-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip-bad" d="M0 1 L10 5 L0 9 z"/></marker>
+  </defs>
+  <rect class="bg" x=".5" y=".5" width="759" height="331" rx="14"/>
+  <rect class="box" x="24" y="48" width="142" height="72" rx="9" filter="url(#lift)"/>
+  <text x="95" y="80" class="title" text-anchor="middle">Configuration</text>
+  <text x="95" y="99" text-anchor="middle">each secret: name</text>
+  <rect class="main" x="214" y="48" width="142" height="72" rx="9" filter="url(#lift)"/>
+  <path class="rule" d="M271 49 h28"/>
+  <text x="285" y="80" class="title main-title" text-anchor="middle">In the .env file?</text>
+  <text x="285" y="99" class="main-text" text-anchor="middle">and not empty</text>
+  <rect class="main" x="404" y="48" width="142" height="72" rx="9" filter="url(#lift)"/>
+  <path class="rule" d="M461 49 h28"/>
+  <text x="475" y="80" class="title main-title" text-anchor="middle">In the store?</text>
+  <text x="475" y="99" class="main-text" text-anchor="middle">looked up by name</text>
+  <rect class="main" x="594" y="48" width="142" height="72" rx="9" filter="url(#lift)"/>
+  <path class="rule" d="M651 49 h28"/>
+  <text x="665" y="80" class="title main-title" text-anchor="middle">Same value?</text>
+  <text x="665" y="99" class="main-text" text-anchor="middle">file and store</text>
+  <path class="line" d="M166 84 H214" marker-end="url(#tip)"/>
+  <path class="line gold" d="M356 84 H404" marker-end="url(#tip-gold)"/>
+  <text x="380" y="76" class="label" text-anchor="middle">yes</text>
+  <path class="line gold" d="M546 84 H594" marker-end="url(#tip-gold)"/>
+  <text x="570" y="76" class="label" text-anchor="middle">yes</text>
+  <path class="line" d="M285 120 V188" marker-end="url(#tip)"/>
+  <text x="295" y="158" class="label">no</text>
+  <path class="line" d="M475 120 V188" marker-end="url(#tip)"/>
+  <text x="485" y="158" class="label">no</text>
+  <path class="line" d="M635 120 V188" marker-end="url(#tip)"/>
+  <text x="626" y="158" class="label" text-anchor="end">yes</text>
+  <path class="line" d="M700 120 V216"/>
+  <path class="line" d="M700 216 V262" marker-end="url(#tip)"/>
+  <text x="710" y="158" class="label">no</text>
+  <rect class="box" x="214" y="188" width="142" height="56" rx="9" filter="url(#lift)"/>
+  <text x="285" y="212" class="title" text-anchor="middle">Left out</text>
+  <text x="285" y="231" text-anchor="middle">not in the store</text>
+  <rect class="box" x="404" y="188" width="142" height="56" rx="9" filter="url(#lift)"/>
+  <text x="475" y="212" class="title" text-anchor="middle">Imported</text>
+  <text x="475" y="231" text-anchor="middle">line can be pruned</text>
+  <rect class="box" x="576" y="188" width="112" height="56" rx="9" filter="url(#lift)"/>
+  <text x="632" y="212" class="title" text-anchor="middle">Unchanged</text>
+  <text x="632" y="231" text-anchor="middle">can be pruned</text>
+  <rect class="box" x="576" y="262" width="160" height="50" rx="9" filter="url(#lift)"/>
+  <text x="656" y="283" class="title" text-anchor="middle">Skipped</text>
+  <text x="656" y="302" text-anchor="middle">unless --overwrite</text>
+  <text x="285" y="266" text-anchor="middle">--placeholders stores</text>
+  <text x="285" y="283" text-anchor="middle">change-me instead</text>
+</svg>

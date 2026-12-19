@@ -11,16 +11,27 @@
       "/": [{ "text": "appkit-commons", "link": "/" }],
       "/user/": [
         {
-          "text": "User",
+          "text": "Start",
           "items": [
             { "text": "Get started", "link": "/user/" },
             { "text": "Configuration", "link": "/user/configuration" },
             { "text": "Secrets", "link": "/user/secrets" },
-            { "text": "appkit-secrets CLI", "link": "/user/cli" },
+            { "text": "Local vault", "link": "/user/vault" }
+          ]
+        },
+        {
+          "text": "Guides",
+          "items": [
             { "text": "Database", "link": "/user/database" },
             { "text": "Scheduler", "link": "/user/scheduler" },
             { "text": "Web utilities", "link": "/user/web" },
             { "text": "Testing your app", "link": "/user/testing" }
+          ]
+        },
+        {
+          "text": "Reference",
+          "items": [
+            { "text": "appkit-secrets CLI", "link": "/user/cli" }
           ]
         }
       ],

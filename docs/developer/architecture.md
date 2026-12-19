@@ -1,5 +1,7 @@
 # Architecture
 
+![The scheduler uses the database module and the registry, the database module uses the registry and the configuration, and the command line uses only the configuration](../diagrams/modules.svg)
+
 | Module | Responsibility |
 | --- | --- |
 | `configuration` | Settings classes, YAML profiles, logging and secret providers |
@@ -13,16 +15,25 @@
 
 ## Dependencies point inward
 
-appkit-commons does not import the packages that use it. Where it needs
-something from them, it defines a protocol and reads the implementation from
-the registry. The one exception is
+appkit-commons does not import the packages that use it. The one exception is
 `testing`, which registers the `appkit-user` settings when that package is
 installed.
 
+Inside the package, `configuration` and `database` depend on each other.
+`ApplicationConfig` has a `DatabaseConfig` field, and `DatabaseConfig` derives
+from `BaseConfig`. `registry` imports the configuration only inside `configure`,
+so it can be imported first. `testing` is not in the picture. It uses
+`configuration`, `database` and `registry`.
+
 Reflex is optional and imported inside the functions that need it.
 
-## Import side effects
+## Startup order
 
-Importing `appkit_commons` loads `.env`, and `SECRET_PROVIDER` is used by
-`BaseConfig` while it validates. Code that changes the environment has to do so
-before it creates the settings.
+![Importing the package loads .env, configure reads the sources and secrets, the registry holds the sections, and the first session creates the engine](../diagrams/startup.svg)
+
+- Importing `appkit_commons` loads `.env` and sets the `configuration` folder to
+  the one in the current folder. Changing the folder later has no effect.
+- `BaseConfig` uses `SECRET_PROVIDER` while it validates. Code that changes the
+  environment has to do so before it creates the settings.
+- The session managers and the vault clients are created on first use and then
+  kept. A `DatabaseConfig` registered later does not change them.

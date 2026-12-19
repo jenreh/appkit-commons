@@ -24,6 +24,8 @@
 - Service registry, security middleware, SSRF guard and password hashing
 - A pytest plugin for applications that use the package
 
+![YAML files, the environment and the secret store feed the configuration, and the service registry passes it to the database and the scheduler](https://raw.githubusercontent.com/jenreh/appkit-commons/main/docs/diagrams/overview.svg)
+
 ## Quick start
 
 ```sh
@@ -57,7 +59,7 @@ with get_session_manager().session() as session:
 
 ## Documentation
 
-- The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, secrets, the CLI, the database and the scheduler.
+- The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, secrets, the CLI, the database, the scheduler, web utilities and testing.
 - The [developer guide](https://github.com/jenreh/appkit-commons/blob/main/docs/developer/index.md) covers the checkout, the architecture and releases.
 
 ## Security

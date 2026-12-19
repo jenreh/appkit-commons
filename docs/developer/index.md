@@ -24,9 +24,12 @@ the secret scan.
 
 ## Preview the documentation
 
-The pages are rendered by [pypress](https://github.com/jenreh/pypress). Its
-repository describes how to preview a `docs/` folder. Update
+The pages are rendered by [pypress](https://github.com/jenreh/pypress). Install it
+as described in its repository, then run `pypress docs`. Update
 `docs/pypress.json` when you add a page.
+
+The diagrams are plain SVG files in `docs/diagrams/`. Edit them by hand, and check
+them in light and dark mode. When you change the code they show, update them too.
 
 ## History
 

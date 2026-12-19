@@ -1,9 +1,13 @@
 # Configuration
 
-## Settings classes
+Settings are typed Python classes. Their values come from YAML files and
+environment variables. They build on
+[Pydantic settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/).
 
-Settings are [Pydantic settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/).
-Derive sections from `BaseConfig` and the application section from `ApplicationConfig`.
+## Add your own settings
+
+Derive a section from `BaseConfig`, and add it to a class derived from
+`ApplicationConfig`.
 
 ```python
 from appkit_commons.configuration.base import BaseConfig
@@ -21,49 +25,88 @@ class AppConfig(ApplicationConfig):
     mail: MailConfig = MailConfig()
 
 
-configuration = service_registry().configure(AppConfig, env_file=".env")
-configuration.app.mail.host
+configuration = service_registry().configure(AppConfig)
+print(configuration.app.mail.host)
 ```
 
-`configure` returns a `Configuration` with these fields:
+Then set the values in `configuration/config.yaml`:
 
-| Field | Type | Holds |
-| --- | --- | --- |
-| `profile` | `str` | Required name of the profile |
-| `server` | `ServerConfig` or `None` | Host, ports, protocol and workers |
-| `reflex` | `ReflexConfig` or `None` | Settings of a Reflex app |
-| `app` | your class | Required `version`, `name` and `logging`, plus your sections |
+```yaml
+profile: local
+app:
+  version: "0.1.0"
+  name: demo
+  logging: logging.yaml
+  mail:
+    host: smtp.example.com
+    password: secret:mail-password
+```
+
+A value that starts with `secret:` is read from your [secret store](secrets.md).
 
 ## Where values come from
 
-The first source that has a value wins:
+If more than one source sets a value, the source higher in this list wins.
 
-1. Arguments passed to the class
-2. Environment variables, with `__` between levels, for example `APP__MAIL__HOST`
-3. The `.env` file
-4. Files in Pydantic's secrets directory, if you configure one
-5. `configuration/config.<profile>.yaml` for each profile in `PROFILES`
-6. `configuration/config.yaml`
+![Arguments win over the environment and .env, then come the active profiles and config.yaml. BaseConfig replaces secret references, and the service registry keeps the result](../diagrams/configuration-sources.svg)
 
-## Profiles
+1. Arguments you pass to the class
+2. Environment variables and the `.env` file. Use `__` between levels, e.g.
+   `APP__MAIL__HOST`. A value in `.env` replaces the same variable in your shell.
+3. `configuration/config.<profile>.yaml` for each active profile
+4. `configuration/config.yaml`
 
-`PROFILES` is a comma separated list. The files are merged into `config.yaml`
-in that order, so a later profile wins.
+The `configuration` folder is looked up in the folder you start the application
+from.
+
+> [!NOTE]
+> Importing `appkit_commons` looks for `.env` in the folder of the installed
+> package and then in each folder above it. It finds the file of your project if
+> the virtual environment is inside the project folder. Otherwise `configure`
+> still reads `.env` from the current folder, but then your shell wins, and
+> `secret:` values are not looked up in the file.
+
+> [!WARNING]
+> A field that you leave out of the YAML files is also read from an environment
+> variable with its plain name. `MailConfig.host` then takes the value of `HOST`.
+> To prevent this, give the section its own prefix with
+> `model_config = SettingsConfigDict(env_prefix="app_mail_")` from
+> `pydantic_settings`.
+
+## Use profiles
+
+A profile is an extra YAML file that changes some values, e.g.
+`configuration/config.debug.yaml`. `PROFILES` names the active profiles,
+separated by commas. A later profile wins over an earlier one.
+If a profile has no file, you only get a warning in the log.
 
 ```sh
-PROFILES=local,debug python -m myapp
+PROFILES=local,debug uv run python main.py
 ```
 
-## The service registry
+## What the configuration holds
 
-`service_registry()` returns one registry per process that holds one instance
-per class. `configure` registers the configuration and every nested settings
-object, so code can ask for the section it needs:
+`configure` returns a `Configuration` with these fields.
+
+| Field | Holds |
+| --- | --- |
+| `profile` | The name of the profile. Required |
+| `app` | Your settings class. `version`, `name` and `logging` are required |
+| `server` | Optional. `host`, `port` and `docker_port` are required if you use it |
+| `reflex` | Optional settings of a Reflex app |
+
+## Read settings anywhere
+
+`configure` also puts each settings section into the service registry, which
+holds one object per class. Ask for the section you need:
 
 ```python
 mail = service_registry().get(MailConfig)
 ```
 
-`get` raises `KeyError` when nothing is registered for the class. Use
-`register`, `register_as`, `has` and `unregister` for your own services. Call
-`get` inside functions, not at import time.
+Call `get` inside your functions, not when a module is imported. It raises
+`KeyError` if nothing is registered for the class. If two sections use the same
+class, you get the first one.
+
+You can keep your own services in the registry too, with `register`,
+`register_as`, `has` and `unregister`.

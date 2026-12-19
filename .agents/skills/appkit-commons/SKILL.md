@@ -137,7 +137,7 @@ app:
 | `local` (default) | env / `.env` (`name`, `NAME`, `NA_ME`) | — | — |
 | `macos` | Keychain, account = namespace (`appkit` if unset) | service `name` | — |
 | `windows` | Credential Manager | target `myapp:name` | `windows` |
-| `azure` | Key Vault (`az login` + `AZURE_KEY_VAULT_URL`) | `myapp-name` | `azure` |
+| `azure` | `AZURE_KEY_VAULT_URL`: Key Vault (`az login`) or local appkit-vault (`appkit-secrets login`, `APPKIT_VAULT_CA_BUNDLE`). Always use `azure` for appkit-vault | `myapp-name` | `azure` |
 | `aws_ssm` | SSM Parameter Store (`aws login`, `AWS_PROFILE`/`AWS_REGION`) | `/myapp/name` | `aws` |
 
 Without `SECRET_NAMESPACE`, Azure and SSM use the bare name. Unknown providers raise `ValueError`. `.env` is loaded with `override=True`.
@@ -272,7 +272,7 @@ class MyService:
 
 ## 3. Repository Pattern
 
-`BaseRepository[T]` provides full async CRUD. Add custom methods only for queries not in the base.
+`BaseRepository[T, S]` provides full async CRUD. Add custom methods only for queries not in the base.
 
 ### Define
 
@@ -282,7 +282,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
-class MyEntityRepository(BaseRepository[MyEntity]):
+class MyEntityRepository(BaseRepository[MyEntity, AsyncSession]):
     @property
     def model_class(self) -> type[MyEntity]:
         return MyEntity
@@ -452,9 +452,11 @@ IntervalTrigger(minutes=5)  # every 5 minutes
 IntervalTrigger(hours=1, minutes=30)  # every 90 minutes
 
 # Calendar interval (month/year-aware)
+from datetime import date
+
 from appkit_commons.scheduler import CalendarIntervalTrigger
 
-CalendarIntervalTrigger(months=1, day=1)  # 1st of each month
+CalendarIntervalTrigger(months=1, start_date=date(2026, 1, 1))  # 1st of each month
 ```
 
 ### Register and start

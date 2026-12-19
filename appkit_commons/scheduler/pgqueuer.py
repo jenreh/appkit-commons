@@ -9,6 +9,7 @@ import psycopg
 from pgqueuer import PgQueuer
 from pgqueuer.db import PsycopgDriver
 from pgqueuer.models import Schedule
+from pgqueuer.queries import Queries
 
 from appkit_commons.database.configuration import DatabaseConfig
 from appkit_commons.registry import service_registry
@@ -63,15 +64,30 @@ class PGQueuerScheduler(Scheduler):
                 keepalives_count=3,
             )
 
-            # Driver
             driver = PsycopgDriver(self._conn)
-            self._pgq = PgQueuer(driver)
+            queries = Queries(driver)
+            await self._ensure_schema(queries)
+            self._pgq = PgQueuer(driver, queries=queries)
 
             logger.info("Scheduler configured with PGQueuer")
         except Exception as e:
             logger.exception(
                 "Failed to configure PGQueuer: %s.",
                 e,
+            )
+            await self._cleanup_connection()
+
+    async def _ensure_schema(self, queries: Queries) -> None:
+        """Install or upgrade the PGQueuer tables to the installed version.
+
+        PGQueuer refuses to run on an outdated schema. It compares the database
+        with its own declaration, so a current schema stays untouched, and holds
+        an advisory lock, so several instances can start at the same time.
+        """
+        applied = await queries.apply_upgrade()
+        if applied.statements:
+            logger.info(
+                "Updated the PGQueuer schema (statements=%d)", len(applied.statements)
             )
 
     def add_service(self, service: ScheduledService) -> None:

@@ -3,11 +3,13 @@
 import asyncio
 import contextlib
 import logging
+from collections.abc import Iterator
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import psycopg
 import pytest
+from pgqueuer.domain.schema.model import Plan
 
 from appkit_commons.scheduler.pgqueuer import PGQueuerScheduler
 from appkit_commons.scheduler.scheduler_types import (
@@ -142,6 +144,10 @@ class TestPGQueuerSchedulerSetupPGQueuer:
                 "appkit_commons.scheduler.pgqueuer.PgQueuer",
                 return_value=mock_pgq,
             ),
+            patch(
+                "appkit_commons.scheduler.pgqueuer.Queries",
+                return_value=AsyncMock(),
+            ),
         ):
             mock_config = MagicMock()
             mock_config.url = "postgresql://localhost/testdb"
@@ -196,6 +202,10 @@ class TestPGQueuerSchedulerSetupPGQueuer:
             patch(
                 "appkit_commons.scheduler.pgqueuer.PgQueuer",
             ),
+            patch(
+                "appkit_commons.scheduler.pgqueuer.Queries",
+                return_value=AsyncMock(),
+            ),
         ):
             mock_config = MagicMock()
             mock_config.url = "postgresql://localhost/testdb"
@@ -212,6 +222,80 @@ class TestPGQueuerSchedulerSetupPGQueuer:
         assert call_kwargs.get("keepalives_idle") == 20
         assert call_kwargs.get("keepalives_interval") == 5
         assert call_kwargs.get("keepalives_count") == 3
+
+
+class TestPGQueuerSchedulerSchema:
+    """The scheduler brings the PGQueuer schema up to date before it runs."""
+
+    @pytest.fixture
+    def conn(self) -> Iterator[AsyncMock]:
+        """Connection handed out by the patched psycopg."""
+        conn = AsyncMock()
+        config = MagicMock(url="postgresql+psycopg://localhost/testdb")
+        with (
+            patch(
+                "appkit_commons.scheduler.pgqueuer.service_registry"
+            ) as mock_registry,
+            patch(
+                "appkit_commons.scheduler.pgqueuer.psycopg.AsyncConnection.connect",
+                return_value=conn,
+            ),
+        ):
+            mock_registry.return_value.get.return_value = config
+            yield conn
+
+    async def test_setup_upgrades_schema_before_scheduler_is_ready(
+        self, conn: AsyncMock
+    ) -> None:
+        """The upgrade runs while no PgQueuer instance is available yet."""
+        scheduler = PGQueuerScheduler()
+        ready_during_upgrade: list[bool] = []
+
+        async def apply_upgrade() -> Plan:
+            ready_during_upgrade.append(scheduler._pgq is not None)
+            return Plan(statements=("CREATE TABLE pgqueuer ();",))
+
+        with patch("appkit_commons.scheduler.pgqueuer.Queries") as mock_queries:
+            mock_queries.return_value.apply_upgrade = apply_upgrade
+            with patch("appkit_commons.scheduler.pgqueuer.PgQueuer"):
+                await scheduler._setup_pgqueuer()
+
+        assert ready_during_upgrade == [False]
+        assert scheduler._pgq is not None
+
+    async def test_setup_logs_only_applied_changes(
+        self, conn: AsyncMock, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A current schema is not reported as upgraded."""
+        with (
+            caplog.at_level(logging.INFO),
+            patch("appkit_commons.scheduler.pgqueuer.Queries") as mock_queries,
+            patch("appkit_commons.scheduler.pgqueuer.PgQueuer"),
+        ):
+            mock_queries.return_value.apply_upgrade = AsyncMock(
+                side_effect=[Plan(statements=("a", "b")), Plan()]
+            )
+            await PGQueuerScheduler()._setup_pgqueuer()
+            await PGQueuerScheduler()._setup_pgqueuer()
+
+        assert caplog.text.count("Updated the PGQueuer schema (statements=2)") == 1
+        assert caplog.text.count("Updated the PGQueuer schema") == 1
+
+    async def test_failed_upgrade_closes_connection(
+        self, conn: AsyncMock, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A failed upgrade leaves nothing behind, so the run loop can retry."""
+        scheduler = PGQueuerScheduler()
+        with patch("appkit_commons.scheduler.pgqueuer.Queries") as mock_queries:
+            mock_queries.return_value.apply_upgrade = AsyncMock(
+                side_effect=psycopg.errors.InsufficientPrivilege("denied")
+            )
+            await scheduler._setup_pgqueuer()
+
+        assert scheduler._pgq is None
+        assert scheduler._conn is None
+        conn.close.assert_awaited_once()
+        assert "Failed to configure PGQueuer" in caplog.text
 
 
 class TestPGQueuerSchedulerRegisterService:

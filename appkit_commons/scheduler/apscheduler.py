@@ -15,6 +15,8 @@ from apscheduler.triggers.calendarinterval import (
 )
 from apscheduler.triggers.cron import CronTrigger as APSCronTrigger
 from apscheduler.triggers.interval import IntervalTrigger as APSIntervalTrigger
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from appkit_commons.database.configuration import DatabaseConfig
 from appkit_commons.registry import service_registry
@@ -28,6 +30,9 @@ from appkit_commons.scheduler.scheduler_types import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Any fixed number works, as long as every instance uses the same one.
+_SCHEMA_LOCK_KEY = 4_027_118_365
 
 
 class APScheduler(Scheduler):
@@ -127,6 +132,20 @@ class APScheduler(Scheduler):
             # Fallback to memory (single-instance only)
             self._scheduler = AsyncScheduler()
 
+    async def _ensure_schema(self, data_store: SQLAlchemyDataStore) -> None:
+        """Create the APScheduler tables under an advisory lock.
+
+        The data store creates missing tables itself, but without a lock, so all
+        but one of several instances starting on an empty database would fail.
+        """
+        engine = create_async_engine(data_store.engine_or_url)
+        try:
+            async with engine.begin() as conn:
+                await conn.execute(select(func.pg_advisory_xact_lock(_SCHEMA_LOCK_KEY)))
+                await conn.run_sync(data_store.get_table_definitions().create_all)
+        finally:
+            await engine.dispose()
+
     async def _schedule_service(self, service: ScheduledService) -> None:
         """Schedule a service instance."""
         if not self._scheduler:
@@ -157,6 +176,10 @@ class APScheduler(Scheduler):
 
         # Start scheduler using async context manager pattern manually
         if self._scheduler:
+            data_store = self._scheduler.data_store
+            if isinstance(data_store, SQLAlchemyDataStore):
+                await self._ensure_schema(data_store)
+
             # Enter the context manager to initialize the scheduler
             await self._scheduler.__aenter__()
 

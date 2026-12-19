@@ -105,6 +105,7 @@ class TestHosts:
             "https://[::1]:8443",
             "https://host.container.internal:8443",
             "https://host.docker.internal:8443",
+            "https://host.containers.internal:8443",
         ],
     )
     def test_local(self, url: str) -> None:

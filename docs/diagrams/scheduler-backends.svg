@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">How the two scheduler backends run a job</title>
+  <desc id="desc">Both backends take the same ScheduledService. PGQueuerScheduler turns the trigger into a cron expression in UTC. APScheduler keeps the trigger with its seconds and uses the local time zone. Both keep the schedules in PostgreSQL and call execute when a job is due.</desc>
+  <style>
+    .bg { fill: url(#paper); stroke: #e3e6ee; }
+    .zone { fill: #ffffff; fill-opacity: .55; stroke: #d5d9e4; stroke-dasharray: 2 4; }
+    .box { fill: #ffffff; stroke: #dde1ea; }
+    .main { fill: url(#ink); stroke: #1a2340; }
+    .stop { fill: #fdf5f4; stroke: #dcaea9; }
+    .rule { stroke: #c2a15f; stroke-width: 2; }
+    .line { fill: none; stroke: #7c859b; stroke-width: 1.3; }
+    .gold { stroke: #b08d48; }
+    .bad { stroke: #b8574e; }
+    .life { stroke: #d0d5e1; stroke-dasharray: 2 4; }
+    .dash { stroke-dasharray: 4 4; }
+    .tip { fill: #7c859b; }
+    .tip-gold { fill: #b08d48; }
+    .tip-bad { fill: #b8574e; }
+    text { font: 12.5px Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #5b6479; }
+    .title { font-size: 14.5px; font-weight: 600; fill: #182036; letter-spacing: -.1px; }
+    .label { font-size: 12px; fill: #454e65; }
+    .zone-name { font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; fill: #866a2e; }
+    .num { font-size: 12.5px; font-weight: 600; fill: #866a2e; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .main-title { fill: #ffffff; }
+    .main-text { fill: #c6cde0; }
+    .red { fill: #9c3f37; }
+    @media (prefers-color-scheme: dark) {
+      .bg { stroke: #2b3040; }
+      .p1 { stop-color: #1b1f2b; }
+      .p2 { stop-color: #14171f; }
+      .i1 { stop-color: #33416b; }
+      .i2 { stop-color: #232d4c; }
+      .zone { fill: #ffffff; fill-opacity: .025; stroke: #3b4257; }
+      .box { fill: #232836; stroke: #394056; }
+      .main { stroke: #5a6a9c; }
+      .stop { fill: #35252a; stroke: #8a5450; }
+      .rule { stroke: #d9b978; }
+      .line { stroke: #8d97b0; }
+      .gold { stroke: #d0ae69; }
+      .bad { stroke: #de8a82; }
+      .life { stroke: #3f465b; }
+      .tip { fill: #8d97b0; }
+      .tip-gold { fill: #d0ae69; }
+      .tip-bad { fill: #de8a82; }
+      text { fill: #a3acc2; }
+      .title { fill: #eef0f7; }
+      .label { fill: #c3cade; }
+      .zone-name, .num { fill: #d9b978; }
+      .main-title { fill: #ffffff; }
+      .main-text { fill: #c6cde0; }
+      .red { fill: #f0a7a0; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop class="p1" offset="0" stop-color="#fcfdfe"/><stop class="p2" offset="1" stop-color="#f3f5f9"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop class="i1" offset="0" stop-color="#2a3558"/><stop class="i2" offset="1" stop-color="#1a2340"/></linearGradient>
+    <filter id="lift" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#10182f" flood-opacity=".09"/></filter>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip" d="M0 1 L10 5 L0 9 z"/></marker>
+    <marker id="tip-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip-gold" d="M0 1 L10 5 L0 9 z"/></marker>
+    <marker id="tip-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip-bad" d="M0 1 L10 5 L0 9 z"/></marker>
+  </defs>
+  <rect class="bg" x=".5" y=".5" width="759" height="319" rx="14"/>
+  <rect class="box" x="24" y="105" width="170" height="92" rx="9" filter="url(#lift)"/>
+  <text x="109" y="129" class="title" text-anchor="middle">ScheduledService</text>
+  <text x="109" y="148" class="code" text-anchor="middle">job_id</text>
+  <text x="109" y="165" class="code" text-anchor="middle">trigger</text>
+  <text x="109" y="182" class="code" text-anchor="middle">execute()</text>
+  <path class="line" d="M194 151 H224 M224 77 V225"/>
+  <path class="line" d="M224 77 H254" marker-end="url(#tip)"/>
+  <path class="line" d="M224 225 H254" marker-end="url(#tip)"/>
+  <rect class="main" x="254" y="34" width="256" height="86" rx="9" filter="url(#lift)"/>
+  <path class="rule" d="M368 35 h28"/>
+  <text x="382" y="64" class="title main-title" text-anchor="middle">PGQueuerScheduler</text>
+  <text x="382" y="83" class="main-text" text-anchor="middle">turns the trigger into cron</text>
+  <text x="382" y="100" class="main-text code" text-anchor="middle">0 3 * * *  in UTC</text>
+  <rect class="main" x="254" y="182" width="256" height="86" rx="9" filter="url(#lift)"/>
+  <path class="rule" d="M368 183 h28"/>
+  <text x="382" y="212" class="title main-title" text-anchor="middle">APScheduler</text>
+  <text x="382" y="231" class="main-text" text-anchor="middle">keeps the trigger as it is</text>
+  <text x="382" y="248" class="main-text" text-anchor="middle">to the second, in local time</text>
+  <rect class="box" x="590" y="105" width="146" height="92" rx="9" filter="url(#lift)"/>
+  <text x="663" y="138" class="title" text-anchor="middle">PostgreSQL</text>
+  <text x="663" y="157" text-anchor="middle">keeps the</text>
+  <text x="663" y="174" text-anchor="middle">schedules</text>
+  <path class="line" d="M510 77 H550"/>
+  <path class="line gold" d="M550 77 V136 H590" marker-end="url(#tip-gold)"/>
+  <path class="line" d="M510 225 H550"/>
+  <path class="line gold" d="M550 225 V166 H590" marker-end="url(#tip-gold)"/>
+  <text x="380" y="300" class="label" text-anchor="middle">When a job is due, the backend calls execute() in your application.</text>
+</svg>

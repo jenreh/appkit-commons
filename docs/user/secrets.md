@@ -1,7 +1,7 @@
 # Secrets
 
-A configuration value that starts with `secret:` names a secret instead of
-holding it:
+Keep passwords and keys out of your configuration files. Write `secret:` and a
+name instead of the value:
 
 ```yaml
 app:
@@ -9,48 +9,55 @@ app:
     password: secret:db-password
 ```
 
-`BaseConfig` reads the value when the configuration loads. `secret:` without a
-name uses the key, here `password`. You can also call
-`appkit_commons.configuration.get_secret("db-password")`.
+The value is read from your secret store when the configuration loads. If you
+write `secret:` without a name, the key is the name, here `password`. In code,
+call `appkit_commons.configuration.get_secret("db-password")`.
 
-## Providers
+![get_secret reads SECRET_PROVIDER and asks one of five stores. Each store has its own form of the name](../diagrams/secret-lookup.svg)
 
-`SECRET_PROVIDER` selects the store. `SECRET_NAMESPACE` separates applications
-that share a store.
+`secret:` works for the fields of your settings classes and for lists of text. It
+is not replaced inside a field of type `dict`.
 
-| `SECRET_PROVIDER` | Store | Lookup of `name` with namespace `myapp` | Extra |
+## Choose a store
+
+Set `SECRET_PROVIDER` to choose the store. If several applications share a
+store, give each one its own `SECRET_NAMESPACE`.
+
+| `SECRET_PROVIDER` | Store | Where `db-password` is looked up with namespace `myapp` | Extra |
 | --- | --- | --- | --- |
-| `local` (default) | Environment and `.env` | `name`, `NAME`, `-` becomes `_` | none |
-| `macos` | macOS Keychain | account `myapp`, service `name` | none |
-| `windows` | Windows Credential Manager | target `myapp:name` | `windows` |
-| `azure` | Azure Key Vault | `myapp-name`, lowercased | `azure` |
-| `appkit_vault` | [appkit-vault](https://github.com/jenreh/appkit-vault) | `myapp-name`, lowercased | `azure` |
-| `aws_ssm` | AWS SSM Parameter Store | `/myapp/name` | `aws` |
+| `local` (default) | Environment and `.env` | `db-password` or `DB_PASSWORD`, no namespace | none |
+| `macos` | macOS Keychain | account `myapp`, service `db-password` | none |
+| `windows` | Windows Credential Manager | target `myapp:db-password` | `windows` |
+| `azure` | Azure Key Vault or [appkit-vault](vault.md) | `myapp-db-password` | `azure` |
+| `aws_ssm` | AWS SSM Parameter Store | `/myapp/db-password` | `aws` |
 
-Without a namespace, `macos` and `windows` use `appkit`, and the other
-providers use the plain name. An unknown provider raises `ValueError`, a
+`azure` looks up the name in lower case. Without a namespace, `macos` and
+`windows` use `appkit`, and `azure` and `aws_ssm` use the plain name. An unknown provider raises `ValueError`, and a
 missing secret raises `SecretNotFoundError`.
 
+## Add secrets
+
+Use the [`appkit-secrets` command](cli.md) for `macos`, `windows` and `azure`.
+For `local`, add a line to `.env`. For `aws_ssm`, use the AWS tools.
+
+## Azure Key Vault
+
+Install the `azure` extra, sign in with `az login`, and set:
+
 ```sh
-# .env for Azure, signed in with `az login`
+# .env
 SECRET_PROVIDER=azure
 SECRET_NAMESPACE=myapp
 AZURE_KEY_VAULT_URL=https://<your-vault>.vault.azure.net/
 ```
 
-`aws_ssm` uses the default AWS credential chain, for example `AWS_PROFILE`.
-
 ## appkit-vault
 
-[appkit-vault](https://github.com/jenreh/appkit-vault) is a local store with the
-Azure Key Vault API. Sign in once with `appkit-secrets login`.
+appkit-vault is a vault that runs on your machine for development. Your
+application uses it with the same `azure` provider. See
+[Local vault](vault.md) to set it up.
 
-| Variable | Meaning |
-| --- | --- |
-| `APPKIT_VAULT_URL` | Address of the vault, default `https://localhost:8443` |
-| `APPKIT_VAULT_CA_BUNDLE` | CA certificate of the vault |
-| `APPKIT_VAULT_CONFIG_DIR` | Folder of the login cache, default `~/.config/appkit/vault` |
-| `VAULT_ALLOWED_HOSTS` | Extra host names that count as this machine |
+## AWS SSM Parameter Store
 
-Tokens are only sent over HTTPS to this machine or to the hosts in
-`VAULT_ALLOWED_HOSTS`.
+Install the `aws` extra and set `SECRET_PROVIDER=aws_ssm`. The usual AWS sign-in
+applies, e.g. `AWS_PROFILE`.
