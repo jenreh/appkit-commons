@@ -7,12 +7,39 @@ PostgreSQL.
 
 ## Choose a backend
 
+Use `PGQueuerScheduler` by default. Choose `APScheduler` only if a job needs
+something that cron can't express, e.g. an interval in seconds.
+
 | Backend | Extra | Choose it when |
 | --- | --- | --- |
-| `PGQueuerScheduler` | `pgqueuer` | Minute precision is enough. It reconnects after a lost connection |
-| `APScheduler` | `apscheduler` | You need seconds or calendar intervals. It uses a pre-release of APScheduler 4 |
+| `PGQueuerScheduler` (default) | `pgqueuer` | Minute precision is enough |
+| `APScheduler` | `apscheduler` | You need seconds or exact calendar intervals. It uses a pre-release of APScheduler 4 with a [known advisory](#apscheduler-and-security) |
 
-Without its extra, a backend is `None`.
+With both backends, each job runs on only one instance of your application.
+
+### Why PGQueuer is the default
+
+- **Stable release.** PGQueuer follows semantic versioning. APScheduler 4 is only
+  available as a pre-release, so its API and its tables can still change.
+- **Table upgrades.** PGQueuer can upgrade its tables when a new version needs
+  other columns or indexes. APScheduler 4 only creates missing tables.
+- **Security.** APScheduler 4.0.0a6 has an advisory without a fixed release. See
+  [APScheduler and security](#apscheduler-and-security).
+
+The price is precision. PGQueuer uses cron, so a job can run at most once a
+minute, and some calendar intervals are only approximated.
+
+APScheduler 3 is a stable release, but it doesn't coordinate several instances.
+If four instances of your application share a database, each job runs four times.
+That is why `appkit-commons` uses version 4.
+
+### Install the backend
+
+Install the extra of the backend you use. Without its extra, a backend is `None`:
+
+```sh
+uv add "appkit-commons[pgqueuer]" "psycopg[binary]"
+```
 
 Both backends create their tables when they start. `PGQueuerScheduler` also
 upgrades them after an update of PGQueuer. Several instances can start at the same

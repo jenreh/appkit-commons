@@ -29,7 +29,7 @@ features:
     linkText: Store data
   - icon: "lucide:clock"
     title: Scheduler
-    details: Recurring jobs with APScheduler or PGQueuer on PostgreSQL.
+    details: Recurring jobs on PostgreSQL, with PGQueuer by default or APScheduler.
     link: /user/scheduler
     linkText: Schedule a job
 ---

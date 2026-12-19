@@ -15,8 +15,8 @@ Some features need more packages. Add them as extras, e.g.
 
 | Extra | You need it for |
 | --- | --- |
-| `apscheduler` | Scheduled jobs with APScheduler |
-| `pgqueuer` | Scheduled jobs with PGQueuer |
+| `pgqueuer` | Scheduled jobs with PGQueuer, the default [scheduler](scheduler.md) |
+| `apscheduler` | Scheduled jobs with APScheduler, for seconds and exact calendar intervals |
 | `azure` | Secrets from Azure Key Vault or appkit-vault |
 | `aws` | Secrets from AWS SSM Parameter Store |
 | `windows` | Secrets from the Windows Credential Manager |
