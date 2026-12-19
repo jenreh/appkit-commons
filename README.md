@@ -59,7 +59,7 @@ with get_session_manager().session() as session:
 
 ## Documentation
 
-- The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, secrets, the CLI, the database, the scheduler, web utilities and testing.
+- The [user guide](https://github.com/jenreh/appkit-commons/blob/main/docs/user/index.md) covers installation, configuration, the service registry, secrets, the CLI, the database, the scheduler, web utilities and testing.
 - The [developer guide](https://github.com/jenreh/appkit-commons/blob/main/docs/developer/index.md) covers the checkout, the architecture and releases.
 
 ## Security

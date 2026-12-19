@@ -53,7 +53,7 @@ If more than one source sets a value, the source higher in this list wins.
 1. Arguments you pass to the class
 2. Environment variables and the `.env` file. Use `__` between levels, e.g.
    `APP__MAIL__HOST`. A value in `.env` replaces the same variable in your shell.
-3. `configuration/config.<profile>.yaml` for each active profile
+3. `configuration/config.<profile>.yaml` for each active [profile](#profiles-and-inheritance)
 4. `configuration/config.yaml`
 
 The `configuration` folder is looked up in the folder you start the application
@@ -73,16 +73,110 @@ from.
 > `model_config = SettingsConfigDict(env_prefix="app_mail_")` from
 > `pydantic_settings`.
 
-## Use profiles
+## Profiles and inheritance
 
-A profile is an extra YAML file that changes some values, e.g.
-`configuration/config.debug.yaml`. `PROFILES` names the active profiles,
-separated by commas. A later profile wins over an earlier one.
-If a profile has no file, you only get a warning in the log.
+An application runs in several places, e.g. on your laptop and in production.
+Most settings are the same everywhere and only a few differ. You write the
+common settings once in `config.yaml`. For each difference you add a profile,
+which is a file named `config.<profile>.yaml` in the same folder.
+
+A profile inherits every value from `config.yaml`. It only contains the values
+that it changes.
+
+`PROFILES` names the active profiles, separated by commas.
 
 ```sh
-PROFILES=local,debug uv run python main.py
+PROFILES=prod uv run python main.py
 ```
+
+You can also set `PROFILES` in your `.env` file, under the conditions described
+in [Where values come from](#where-values-come-from). Without `PROFILES`, only
+`config.yaml` is used.
+
+### Combine profiles
+
+You can activate more than one profile. appkit-commons starts with
+`config.yaml` and then applies each profile in the order you name them. A later
+profile wins over an earlier one.
+
+This way each profile can cover one concern. In the following example, `prod`
+describes the production servers and `debug` turns on extra output. You can add
+`debug` to any other profile without copying its values.
+
+![config.yaml is applied first, then config.prod.yaml and then config.debug.yaml. The result takes each value from the last file that sets it](../diagrams/profile-merge.svg)
+
+`configuration/config.yaml` holds the common settings:
+
+```yaml
+profile: local
+app:
+  version: "1.0.0"
+  name: shop
+  logging: logging.yaml
+  database:
+    host: localhost
+    name: shop
+    password: secret:db-password
+```
+
+`configuration/config.prod.yaml` changes where the database is:
+
+```yaml
+profile: prod
+app:
+  database:
+    host: db.example.com
+    ssl_mode: require
+```
+
+`configuration/config.debug.yaml` logs more:
+
+```yaml
+app:
+  logging: logging.debug.yaml
+  database:
+    echo: true
+```
+
+With `PROFILES=prod,debug` the application sees these values:
+
+| Setting | Value | Set by |
+| --- | --- | --- |
+| `profile` | `prod` | `config.prod.yaml` |
+| `app.name` | `shop` | `config.yaml` |
+| `app.logging` | `logging.debug.yaml` | `config.debug.yaml` |
+| `app.database.host` | `db.example.com` | `config.prod.yaml` |
+| `app.database.name` | `shop` | `config.yaml` |
+| `app.database.ssl_mode` | `require` | `config.prod.yaml` |
+| `app.database.echo` | `true` | `config.debug.yaml` |
+
+### How values are merged
+
+| In a profile you write | Result |
+| --- | --- |
+| A section, e.g. `database:` with some keys | The keys are merged into the section, level by level |
+| A single value | It replaces the earlier value |
+| A list | It replaces the whole list. Items are not added |
+| A new key | It is added |
+| A key with no value | It is set to empty, which removes a whole section |
+
+> [!WARNING]
+> Do not leave a section name in a profile without any keys under it. The
+> section from `config.yaml` is then lost, and `configure` can fail.
+
+Environment variables are applied after all profiles. They also replace single
+values, so `APP__DATABASE__HOST` changes the host and keeps the rest of the
+section.
+
+### The `profile` setting
+
+`profile` and `PROFILES` are two different things. `PROFILES` chooses which
+files are read. `profile` is a normal setting that your code can read, e.g. to
+show where the application runs. It does not choose any file. Set it in each
+profile file that describes a place, as `config.prod.yaml` does above.
+
+A profile without a file is skipped, and you get a warning in the log. Check the
+spelling in `PROFILES` if a value is not what you expect.
 
 ## What the configuration holds
 
@@ -97,16 +191,13 @@ PROFILES=local,debug uv run python main.py
 
 ## Read settings anywhere
 
-`configure` also puts each settings section into the service registry, which
-holds one object per class. Ask for the section you need:
+`configure` also puts each settings section into the
+[service registry](registry.md). Ask for the section you need:
 
 ```python
 mail = service_registry().get(MailConfig)
 ```
 
-Call `get` inside your functions, not when a module is imported. It raises
-`KeyError` if nothing is registered for the class. If two sections use the same
-class, you get the first one.
-
-You can keep your own services in the registry too, with `register`,
-`register_as`, `has` and `unregister`.
+This way your code depends on `MailConfig` only, and not on your application
+class or on the YAML files. [Service registry](registry.md) explains why this is
+useful.

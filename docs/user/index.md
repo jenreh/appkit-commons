@@ -76,7 +76,8 @@ Python's `logging.config.dictConfig`. You can leave the file out.
 
 ## Next steps
 
-- [Add your own settings](configuration.md)
+- [Add your own settings and profiles](configuration.md)
+- [Decouple your code with the service registry](registry.md)
 - [Keep passwords out of the configuration](secrets.md)
 - [Store data](database.md)
 - [Run a job every night](scheduler.md)

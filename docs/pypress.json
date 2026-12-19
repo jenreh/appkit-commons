@@ -15,6 +15,7 @@
           "items": [
             { "text": "Get started", "link": "/user/" },
             { "text": "Configuration", "link": "/user/configuration" },
+            { "text": "Service registry", "link": "/user/registry" },
             { "text": "Secrets", "link": "/user/secrets" },
             { "text": "Local vault", "link": "/user/vault" }
           ]
