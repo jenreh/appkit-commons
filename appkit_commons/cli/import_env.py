@@ -228,5 +228,5 @@ def _prune_and_report(env_file: Path, keys: set[str], ctx: typer.Context) -> Non
     if SECRET_PROVIDER_ENV in keys:
         typer.echo(
             "SECRET_PROVIDER was removed. Outside the devcontainer set "
-            "SECRET_PROVIDER=appkit_vault in your shell."
+            "SECRET_PROVIDER=azure and AZURE_KEY_VAULT_URL in your shell."
         )
