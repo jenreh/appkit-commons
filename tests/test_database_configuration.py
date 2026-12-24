@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 import pytest
 from pydantic import SecretStr
+from sqlalchemy import make_url
 
 from appkit_commons.database.configuration import DatabaseConfig
 from appkit_commons.testing import TEST_PASSWORD
@@ -264,3 +265,62 @@ class TestDatabaseConfig:
 
         # Assert
         assert config.url == f"sqlite:///{db_path}"
+
+
+class TestListenUrl:
+    """The connection for LISTEN can bypass a connection pooler."""
+
+    @pytest.mark.parametrize("listen_host", [None, ""])
+    def test_defaults_to_url(self, listen_host: str | None) -> None:
+        """Without listen_host the schedulers use the normal URL."""
+        config = DatabaseConfig(
+            host="db.example.com",
+            password=SecretStr(TEST_PASSWORD),
+            listen_host=listen_host,
+        )
+
+        assert config.listen_url == config.url
+
+    def test_replaces_only_the_host(self) -> None:
+        """listen_host keeps login, port, name and SSL mode, and leaves url alone."""
+        config = DatabaseConfig(
+            username="testuser",
+            password=SecretStr("p@ss:w/rd"),
+            host="db-pooler.example.com",
+            port=6543,
+            name="testdb",
+            ssl_mode="require",
+            listen_host="db.example.com",
+        )
+
+        url = make_url(config.listen_url)
+        assert url == make_url(config.url).set(host="db.example.com")
+        assert url.password == "p@ss:w/rd"  # noqa: S105
+        assert url.query == {"sslmode": "require"}
+        assert "@db-pooler.example.com:6543/" in config.url
+
+    def test_applies_to_url_override(self) -> None:
+        """listen_host also replaces the host of an explicit URL."""
+        config = DatabaseConfig(
+            url="postgresql+psycopg://u:p@db-pooler.example.com/testdb",
+            listen_host="db.example.com",
+        )
+
+        assert config.listen_url == "postgresql+psycopg://u:p@db.example.com/testdb"
+
+    def test_ignored_for_sqlite(self) -> None:
+        """SQLite has no host to replace."""
+        config = DatabaseConfig(
+            type="sqlite", name="test.db", listen_host="db.example.com"
+        )
+
+        assert config.listen_url == "sqlite:///test.db"
+
+    def test_not_part_of_the_dump(self) -> None:
+        """listen_url holds the password, so it stays out of dumps and repr."""
+        config = DatabaseConfig(
+            password=SecretStr(TEST_PASSWORD), listen_host="db.example.com"
+        )
+
+        assert "listen_url" not in config.model_dump()
+        assert "listen_url" not in repr(config)

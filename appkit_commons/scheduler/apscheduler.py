@@ -115,7 +115,9 @@ class APScheduler(Scheduler):
             # Uses PsycopgEventBroker (PostgresEventBroker) as requested
             # PsycopgEventBroker requires a standard postgres URI, not SQLAlchemy's
             # +psycopg format
-            conn_url = config.url.replace("postgresql+psycopg://", "postgresql://")
+            conn_url = config.listen_url.replace(
+                "postgresql+psycopg://", "postgresql://"
+            )
             event_broker = PsycopgEventBroker(conninfo=conn_url)
 
             data_store = SQLAlchemyDataStore(config.url)

@@ -8,6 +8,7 @@ from typing import Any
 import psycopg
 from pgqueuer import PgQueuer
 from pgqueuer.db import PsycopgDriver
+from pgqueuer.domain.errors import FailingListenerError
 from pgqueuer.models import Schedule
 from pgqueuer.queries import Queries
 
@@ -47,7 +48,9 @@ class PGQueuerScheduler(Scheduler):
             config = registry.get(DatabaseConfig)
 
             # Fix connection string for psycopg if it contains driver info
-            url_str = str(config.url).replace("+psycopg", "").replace("+asyncpg", "")
+            url_str = (
+                str(config.listen_url).replace("+psycopg", "").replace("+asyncpg", "")
+            )
 
             # Connect using psycopg with aggressive keepalive settings.
             # These settings work together with pool_recycle to prevent disconnects:
@@ -179,11 +182,20 @@ class PGQueuerScheduler(Scheduler):
                     "Starting PGQueuer run loop (services=%d)...", len(self._services)
                 )
                 if self._pgq:
-                    await self._pgq.run()
+                    # A dead LISTEN loses NOTIFY wake-ups and cancellations while
+                    # queries still work; stop the run so we reconnect.
+                    await self._pgq.run(shutdown_on_listener_failure=True)
 
             except asyncio.CancelledError:
                 logger.debug("PGQueuer loop cancelled.")
                 break
+            except FailingListenerError:
+                logger.warning(
+                    "PGQueuer listener stopped receiving notifications. "
+                    "Reconnecting in 5s..."
+                )
+                await self._cleanup_connection()
+                await asyncio.sleep(5)
             except psycopg.OperationalError as e:
                 logger.warning(
                     "PGQueuer operational error (likely connection closed): %s. "

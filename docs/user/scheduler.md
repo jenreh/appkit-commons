@@ -57,6 +57,22 @@ uv run pgq --pg-dsn "postgresql://<user>:<password>@<host>/<database>" upgrade
 > An upgrade can lock the PGQueuer tables for a while if they hold many rows. Add
 > `--plan` to the command to see the changes first.
 
+### Use a connection pooler
+
+The schedulers use PostgreSQL's `LISTEN`, which does not work through a pooler in
+transaction mode, such as PgBouncer or the `-pooler` host of Neon. PGQueuer then
+logs `Listener health probe 1/3 failed`. Set `listen_host` to the direct host of
+the server. The rest of the app keeps using the pooler:
+
+```yaml
+app:
+  database:
+    host: my-db-pooler.example.com
+    listen_host: my-db.example.com
+```
+
+Port, login and database name stay the same.
+
 ## Write a job
 
 A job is a `ScheduledService` with a `job_id`, a trigger and an async `execute`

@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import psycopg
 import pytest
+from pgqueuer.domain.errors import FailingListenerError
 from pgqueuer.domain.schema.model import Plan
 
 from appkit_commons.scheduler.pgqueuer import PGQueuerScheduler
@@ -208,7 +209,7 @@ class TestPGQueuerSchedulerSetupPGQueuer:
             ),
         ):
             mock_config = MagicMock()
-            mock_config.url = "postgresql://localhost/testdb"
+            mock_config.listen_url = "postgresql+psycopg://direct.example.com/testdb"
             mock_registry_instance = MagicMock()
             mock_registry_instance.get.return_value = mock_config
             mock_registry.return_value = mock_registry_instance
@@ -216,7 +217,7 @@ class TestPGQueuerSchedulerSetupPGQueuer:
             await scheduler._setup_pgqueuer()  # noqa: SLF001
 
         # Assert - verify keepalive parameters were used
-        assert mock_connect.called
+        assert mock_connect.call_args[0] == ("postgresql://direct.example.com/testdb",)
         call_kwargs = mock_connect.call_args[1]
         assert call_kwargs.get("keepalives") == 1
         assert call_kwargs.get("keepalives_idle") == 20
@@ -465,7 +466,7 @@ class TestPGQueuerSchedulerRunLoop:
         scheduler._is_running = True
 
         # Create a task and immediately cancel it
-        async def run_and_cancel():
+        async def run_and_cancel(**_kwargs: Any) -> None:
             task = asyncio.create_task(scheduler._run_loop())
             await asyncio.sleep(0.01)
             task.cancel()
@@ -674,7 +675,7 @@ class TestRunLoopPaths:
         async def healthy():
             return True
 
-        async def run_fails():
+        async def run_fails(**_kwargs: Any) -> None:
             nonlocal call_count
             call_count += 1
             if call_count >= 2:
@@ -708,7 +709,7 @@ class TestRunLoopPaths:
         async def healthy():
             return True
 
-        async def run_crashes():
+        async def run_crashes(**_kwargs: Any) -> None:
             nonlocal call_count
             call_count += 1
             if call_count >= 2:
@@ -733,6 +734,57 @@ class TestRunLoopPaths:
         cleanup.assert_awaited()
 
     @pytest.mark.asyncio
+    async def test_run_ends_on_listener_failure(self) -> None:
+        """_run_loop asks PGQueuer to stop when its LISTEN connection goes dead."""
+        scheduler = PGQueuerScheduler()
+        scheduler._pgq = MagicMock()
+
+        async def run_once(**_kwargs: Any) -> None:
+            scheduler._is_running = False
+
+        scheduler._pgq.run = AsyncMock(side_effect=run_once)
+        with patch.object(
+            scheduler, "_is_connection_alive", new_callable=AsyncMock, return_value=True
+        ):
+            scheduler._is_running = True
+            await scheduler._run_loop()
+
+        scheduler._pgq.run.assert_awaited_once_with(shutdown_on_listener_failure=True)
+
+    @pytest.mark.asyncio
+    async def test_listener_failure_reconnects(self, caplog) -> None:
+        """_run_loop rebuilds the connection after a listener health failure."""
+        scheduler = PGQueuerScheduler()
+        scheduler._pgq = MagicMock()
+        scheduler._pgq.run = AsyncMock(side_effect=FailingListenerError)
+
+        async def stop_after_sleep(_seconds: float) -> None:
+            scheduler._is_running = False
+
+        with (
+            patch.object(
+                scheduler,
+                "_is_connection_alive",
+                new_callable=AsyncMock,
+                return_value=True,
+            ),
+            patch.object(
+                scheduler, "_cleanup_connection", new_callable=AsyncMock
+            ) as cleanup,
+            patch(
+                "appkit_commons.scheduler.pgqueuer.asyncio.sleep",
+                side_effect=stop_after_sleep,
+            ),
+            caplog.at_level(logging.WARNING),
+        ):
+            scheduler._is_running = True
+            await scheduler._run_loop()
+
+        cleanup.assert_awaited_once()
+        assert "listener" in caplog.text.lower()
+        assert "crashed" not in caplog.text
+
+    @pytest.mark.asyncio
     async def test_run_loop_cancelled_error_breaks(self) -> None:
         """_run_loop breaks on CancelledError."""
         scheduler = PGQueuerScheduler()
@@ -741,7 +793,7 @@ class TestRunLoopPaths:
         async def healthy():
             return True
 
-        async def run_cancel():
+        async def run_cancel(**_kwargs: Any) -> None:
             raise asyncio.CancelledError
 
         with (

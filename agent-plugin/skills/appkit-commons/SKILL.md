@@ -113,7 +113,8 @@ app:
 - `secret:` without a name uses the key as the name.
 - `DatabaseConfig` keys (`app.database`): `type` (`postgresql`|`sqlite`), `host`,
   `port`, `name`, `username`, `password`, `url` (replaces the address and login),
-  `ssl_mode`, `encryption_key`, `pool_size`, `max_overflow`, `pool_recycle`, `echo`.
+  `ssl_mode`, `encryption_key`, `pool_size`, `max_overflow`, `pool_recycle`, `echo`,
+  `listen_host` (direct host for the scheduler's `LISTEN` if `host` is a pooler).
 
 ## Service registry
 

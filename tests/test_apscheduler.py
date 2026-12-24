@@ -411,6 +411,9 @@ class TestAPSchedulerConfigureScheduler:
             mock_config.url = (
                 f"postgresql+psycopg://user:{TEST_PASSWORD}@localhost/dbname"
             )
+            mock_config.listen_url = (
+                f"postgresql+psycopg://user:{TEST_PASSWORD}@direct/dbname"
+            )
             mock_registry.get.return_value = mock_config
 
             with (
@@ -433,6 +436,10 @@ class TestAPSchedulerConfigureScheduler:
                 assert call_args is not None
                 assert "postgresql://" in str(call_args)
                 assert "+psycopg" not in str(call_args)
+                # Only the LISTEN connection uses the listen host.
+                assert "@direct/" in str(call_args)
+                data_store = mock_aps.call_args.kwargs["data_store"]
+                assert data_store._engine.url.host == "localhost"
 
 
 class TestAPSchedulerScheduleService:

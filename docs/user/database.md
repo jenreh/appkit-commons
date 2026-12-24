@@ -21,6 +21,7 @@ app:
 | `type` | `postgresql` | `postgresql` or `sqlite` |
 | `username`, `password` | `postgres` | Set your own |
 | `host`, `port` | `localhost`, `5432` | Database server |
+| `listen_host` | none | Direct server host for the [scheduler](scheduler.md#use-a-connection-pooler), if `host` is a pooler |
 | `name` | `postgres` | Database name, or the file for SQLite |
 | `ssl_mode` | `disable` | PostgreSQL `sslmode` |
 | `url` | none | Full URL, used instead of the address, name, login and `ssl_mode` |
