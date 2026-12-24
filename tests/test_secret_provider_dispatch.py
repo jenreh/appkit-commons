@@ -221,6 +221,33 @@ class TestAzureBackend:
         with pytest.raises(SecretNotFoundError, match="not found in Azure"):
             AzureKeyVaultBackend(client).get("x")
 
+    def test_authentication_failure_names_the_secret(self) -> None:
+        from azure.core.exceptions import ClientAuthenticationError  # noqa: PLC0415
+
+        client = MagicMock()
+        client.get_secret.side_effect = ClientAuthenticationError(
+            message="Not logged in, run `appkit-secrets login`."
+        )
+
+        with pytest.raises(
+            SecretStoreError,
+            match=r"Cannot read secret 'x': Not logged in, run `appkit-secrets login`",
+        ):
+            AzureKeyVaultBackend(client).get("x")
+
+    def test_unreachable_vault_names_the_secret(self) -> None:
+        from azure.core.exceptions import ServiceRequestError  # noqa: PLC0415
+
+        client = MagicMock()
+        client.vault_url = "https://localhost:8443"
+        client.get_secret.side_effect = ServiceRequestError("connection refused")
+
+        with pytest.raises(
+            SecretStoreError,
+            match=r"Cannot read secret 'x': cannot reach https://localhost:8443",
+        ):
+            AzureKeyVaultBackend(client).get("x")
+
     def test_other_errors_propagate(self) -> None:
         client = MagicMock()
         client.get_secret.side_effect = PermissionError("denied")

@@ -101,6 +101,10 @@ class ServiceRegistry:
         from appkit_commons.configuration.configuration import (  # noqa: PLC0415
             Configuration,
         )
+        from appkit_commons.configuration.secret_backends.base import (  # noqa: PLC0415
+            SecretNotFoundError,
+            SecretStoreError,
+        )
 
         logger.debug(
             "Configuring application with config class: %s", app_config_class.__name__
@@ -109,9 +113,13 @@ class ServiceRegistry:
         # Create the configuration instance. The runtime generic parametrization
         # (`Configuration[app_config_class]`) and pydantic-settings' `_env_file`
         # init kwarg are both beyond what mypy/the pydantic plugin can model.
-        configuration = Configuration[app_config_class](  # type: ignore[valid-type]
-            _env_file=env_file  # type: ignore[call-arg]
-        )
+        try:
+            configuration = Configuration[app_config_class](  # type: ignore[valid-type]
+                _env_file=env_file  # type: ignore[call-arg]
+            )
+        except (SecretStoreError, SecretNotFoundError) as exc:
+            # The message says what to do; a traceback would only bury it.
+            raise SystemExit(f"Cannot load the configuration. {exc}") from None
 
         # Register the configuration instance
         self.register_as(Configuration, configuration)

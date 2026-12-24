@@ -7,6 +7,10 @@ import pytest
 from pydantic import ConfigDict
 
 from appkit_commons.configuration.configuration import ApplicationConfig
+from appkit_commons.configuration.secret_backends.base import (
+    SecretNotFoundError,
+    SecretStoreError,
+)
 from appkit_commons.registry import ServiceRegistry, service_registry
 
 
@@ -430,6 +434,33 @@ class TestServiceRegistry:
             "Configuring application" in caplog.text
             or "Application configuration initialized" in caplog.text
         )
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            SecretStoreError("Cannot read secret 'api-token': Not logged in."),
+            SecretNotFoundError("Secret 'api-token' not found in Azure Key Vault"),
+        ],
+    )
+    def test_configure_exits_with_readable_message_when_secret_unavailable(
+        self,
+        clean_service_registry: ServiceRegistry,
+        monkeypatch: pytest.MonkeyPatch,
+        error: Exception,
+    ) -> None:
+        """A secret that cannot be read ends the process with a short message."""
+
+        def unavailable(_key: str) -> str:
+            raise error
+
+        monkeypatch.setattr("appkit_commons.configuration.base.get_secret", unavailable)
+        monkeypatch.setenv("PROFILE", "secret:api-token")
+
+        with pytest.raises(SystemExit) as info:
+            clean_service_registry.configure(ApplicationConfig, env_file="")
+
+        assert info.value.code == f"Cannot load the configuration. {error}"
+        assert info.value.__suppress_context__ is True
 
     def test_get_logs_error_for_missing_instance(
         self, clean_service_registry: ServiceRegistry, caplog: pytest.LogCaptureFixture
