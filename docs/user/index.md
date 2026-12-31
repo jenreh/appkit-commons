@@ -20,7 +20,8 @@ Some features need more packages. Add them as extras, e.g.
 | `azure` | Secrets from Azure Key Vault or appkit-vault |
 | `aws` | Secrets from AWS SSM Parameter Store |
 | `windows` | Secrets from the Windows Credential Manager |
-| `cli` | The `appkit-secrets` command |
+| `vault` | Secrets from an appkit-vault in PostgreSQL |
+| `cli` | The `appkit-secrets` and `appkit-config` commands |
 
 For PostgreSQL, also install a driver, e.g. `uv add "psycopg[binary]"`.
 

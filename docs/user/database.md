@@ -26,6 +26,7 @@ app:
 | `ssl_mode` | `disable` | PostgreSQL `sslmode` |
 | `url` | none | Full URL, used instead of the address, name, login and `ssl_mode` |
 | `encryption_key` | empty | Key for [encrypted columns](#encrypt-a-column) |
+| `search_path` | none | Schemas in which PostgreSQL looks for tables, e.g. `[public, myapp]` |
 | `pool_size`, `max_overflow`, `pool_recycle` | `10`, `30`, `1800` | Connection pool |
 | `echo` | `false` | Logs every SQL statement |
 

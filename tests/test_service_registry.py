@@ -515,3 +515,15 @@ class TestServiceRegistry:
 
         # Assert
         assert "Cleared 2 instances from registry" in caplog.text
+
+
+def test_register_settings_of_another_part() -> None:
+    """Settings that are built later are found by their class, like the first ones."""
+    registry = ServiceRegistry()
+    settings = NestedConfig()
+
+    registry.register_settings(settings)
+
+    assert registry.get(NestedConfig) is settings
+    assert registry.get(DatabaseConfig) is settings.database
+    assert registry.get(ApiConfig) is settings.api

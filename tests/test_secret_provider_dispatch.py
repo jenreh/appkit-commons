@@ -69,6 +69,7 @@ class TestProviderEnum:
             "aws_ssm",
             "macos",
             "windows",
+            "postgres",
         ]
 
 

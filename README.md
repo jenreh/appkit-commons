@@ -19,6 +19,7 @@
 - Typed configuration from YAML profiles and environment variables
 - `secret:` values from the environment, macOS Keychain, Windows Credential Manager, Azure Key Vault, [appkit-vault](https://github.com/jenreh/appkit-vault) or AWS SSM
 - The `appkit-secrets` command to manage those secrets
+- Settings of several apps in one PostgreSQL database, managed with `appkit-config`
 - SQLAlchemy sessions, a generic repository and encrypted columns
 - Scheduled jobs with PGQueuer (default) or APScheduler
 - Service registry, security middleware, SSRF guard and password hashing

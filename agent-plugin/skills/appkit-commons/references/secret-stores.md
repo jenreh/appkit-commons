@@ -22,8 +22,9 @@ api_key = get_secret("mail-api-key")  # SecretNotFoundError if missing
 | `windows` | Credential Manager | target `myapp:name` | `windows` |
 | `azure` | the vault at `AZURE_KEY_VAULT_URL` | `myapp-name`, lower case | `azure` |
 | `aws_ssm` | SSM Parameter Store (`AWS_PROFILE`, `AWS_REGION`) | `/myapp/name` | `aws` |
+| `postgres` | appkit-vault in PostgreSQL (`VAULT_DATABASE_URL`, `VAULT_PASSPHRASE_FILE`), read only | `myapp-name`, lower case | `vault` |
 
-Without a namespace, `azure` and `aws_ssm` use the plain name. Unknown providers
+Without a namespace, `azure`, `aws_ssm` and `postgres` use the plain name. Unknown providers
 raise `ValueError`.
 
 `azure` covers two vaults, chosen by the host in the URL:

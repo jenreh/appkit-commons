@@ -23,6 +23,7 @@
         {
           "text": "Guides",
           "items": [
+            { "text": "Settings in PostgreSQL", "link": "/user/config-store" },
             { "text": "Database", "link": "/user/database" },
             { "text": "Scheduler", "link": "/user/scheduler" },
             { "text": "Web utilities", "link": "/user/web" },

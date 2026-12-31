@@ -32,18 +32,22 @@ def _get_engine_kwargs() -> dict[str, Any]:
     db_config = _get_db_config()
 
     if db_config.type == "postgresql":
+        connect_args: dict[str, Any] = {
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 5,
+        }
+        if db_config.search_path:
+            path = ",".join(db_config.search_path)
+            connect_args["options"] = f"-csearch_path={path}"
         return {
             "pool_size": db_config.pool_size,
             "max_overflow": db_config.max_overflow,
             "echo": db_config.echo,
             "pool_pre_ping": True,
             "pool_recycle": db_config.pool_recycle,
-            "connect_args": {
-                "keepalives": 1,
-                "keepalives_idle": 30,
-                "keepalives_interval": 10,
-                "keepalives_count": 5,
-            },
+            "connect_args": connect_args,
         }
 
     return {}

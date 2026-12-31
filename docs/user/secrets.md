@@ -13,7 +13,7 @@ The value is read from your secret store when the configuration loads. If you
 write `secret:` without a name, the key is the name, here `password`. In code,
 call `appkit_commons.configuration.get_secret("db-password")`.
 
-![get_secret reads SECRET_PROVIDER and asks one of five stores. Each store has its own form of the name](../diagrams/secret-lookup.svg)
+![get_secret reads SECRET_PROVIDER and asks one of six stores. Each store has its own form of the name](../diagrams/secret-lookup.svg)
 
 `secret:` works for the fields of your settings classes and for lists of text. It
 is not replaced inside a field of type `dict`.
@@ -30,9 +30,10 @@ store, give each one its own `SECRET_NAMESPACE`.
 | `windows` | Windows Credential Manager | target `myapp:db-password` | `windows` |
 | `azure` | Azure Key Vault or [appkit-vault](vault.md) | `myapp-db-password` | `azure` |
 | `aws_ssm` | AWS SSM Parameter Store | `/myapp/db-password` | `aws` |
+| `postgres` | appkit-vault in PostgreSQL | `myapp-db-password` | `vault` |
 
-`azure` looks up the name in lower case. Without a namespace, `macos` and
-`windows` use `appkit`, and `azure` and `aws_ssm` use the plain name. An unknown
+`azure` and `postgres` look up the name in lower case. Without a namespace, `macos`
+and `windows` use `appkit`, and the other stores use the plain name. An unknown
 provider raises `ValueError`, and a missing secret raises `SecretNotFoundError`.
 
 ### Names in the environment
@@ -71,6 +72,20 @@ AZURE_KEY_VAULT_URL=https://<your-vault>.vault.azure.net/
 appkit-vault is a vault that runs on your machine for development. Your
 application uses it with the same `azure` provider. See
 [Local vault](vault.md) to set it up.
+
+### appkit-vault in PostgreSQL
+
+On a server, the application can read the secrets directly from PostgreSQL. No
+vault server runs then. Install the `vault` extra and set:
+
+```sh
+SECRET_PROVIDER=postgres
+VAULT_DATABASE_URL=postgresql://<user>:<password>@<host>/<database>
+VAULT_PASSPHRASE_FILE=/run/secrets/vault-passphrase
+```
+
+The application only reads. Create the store and add secrets with
+`appkit-vault init` and `appkit-vault add`.
 
 ## AWS SSM Parameter Store
 

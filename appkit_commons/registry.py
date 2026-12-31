@@ -101,6 +101,13 @@ class ServiceRegistry:
         from appkit_commons.configuration.configuration import (  # noqa: PLC0415
             Configuration,
         )
+        from appkit_commons.configuration.parts import (  # noqa: PLC0415
+            HOST_PART,
+            ConfigStoreKind,
+            SettingsError,
+            config_store,
+            load_part,
+        )
         from appkit_commons.configuration.secret_backends.base import (  # noqa: PLC0415
             SecretNotFoundError,
             SecretStoreError,
@@ -113,11 +120,14 @@ class ServiceRegistry:
         # Create the configuration instance. The runtime generic parametrization
         # (`Configuration[app_config_class]`) and pydantic-settings' `_env_file`
         # init kwarg are both beyond what mypy/the pydantic plugin can model.
+        model = Configuration[app_config_class]  # type: ignore[valid-type]
         try:
-            configuration = Configuration[app_config_class](  # type: ignore[valid-type]
-                _env_file=env_file  # type: ignore[call-arg]
+            configuration = (
+                load_part(model, HOST_PART, env_file=env_file)
+                if config_store() is ConfigStoreKind.POSTGRES
+                else model(_env_file=env_file)  # type: ignore[call-arg]
             )
-        except (SecretStoreError, SecretNotFoundError) as exc:
+        except (SecretStoreError, SecretNotFoundError, SettingsError) as exc:
             # The message says what to do; a traceback would only bury it.
             raise SystemExit(f"Cannot load the configuration. {exc}") from None
 
@@ -131,6 +141,15 @@ class ServiceRegistry:
             logger.debug("Registered: %s", registered_type.__name__)
 
         return configuration
+
+    def register_settings(self, settings: object) -> None:
+        """Register settings and all settings in their fields, each by its class.
+
+        A class that is already registered keeps its first instance, except for the
+        class of `settings` itself.
+        """
+        self.register_as(type(settings), settings)
+        self._register_config_recursively(settings)
 
     def register(self, instance: object) -> None:
         """Register an initialized instance using its class type as the key."""
