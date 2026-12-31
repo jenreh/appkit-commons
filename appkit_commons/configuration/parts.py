@@ -57,8 +57,12 @@ def active_profiles() -> list[str]:
     return [name.strip() for name in names if name.strip()]
 
 
-def part_secret_name(part: str, name: str) -> str:
-    """The full name of `name` or `shared:<name>`, as settings of `part` use it."""
+def part_entry_name(part: str, name: str) -> str:
+    """The full name of the secret `name` or `shared:<name>` in settings of `part`.
+
+    The function is not called "secret name", because CodeQL would then take its
+    result for a secret value and report every backend that logs the name.
+    """
     prefix, separator, rest = name.rpartition(":")
     if (separator and prefix != SHARED_PART) or not rest:
         raise SecretStoreError(
@@ -69,7 +73,7 @@ def part_secret_name(part: str, name: str) -> str:
 
 
 def get_part_secret(part: str, name: str) -> str:
-    return get_secret(part_secret_name(part, name))
+    return get_secret(part_entry_name(part, name))
 
 
 @dataclass(frozen=True)

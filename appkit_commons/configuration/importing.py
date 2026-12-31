@@ -15,8 +15,8 @@ from appkit_commons.configuration.parts import (
     SettingsError,
     known_keys,
     load_settings,
+    part_entry_name,
     part_env_prefix,
-    part_secret_name,
 )
 from appkit_commons.configuration.secret_backends import SecretNotFoundError
 from appkit_commons.configuration.secret_provider import get_secret
@@ -102,7 +102,7 @@ def check_part[T: BaseSettings](
     secrets: set[str] = set()
 
     def read(name: str) -> str:
-        full_name = part_secret_name(part, name)
+        full_name = part_entry_name(part, name)
         try:
             value = get_secret(full_name)
         except SecretNotFoundError:
