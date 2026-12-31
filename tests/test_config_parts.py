@@ -11,6 +11,7 @@ from pydantic import Field, SecretStr
 from appkit_commons.configuration import parts
 from appkit_commons.configuration.base import BaseConfig
 from appkit_commons.configuration.configuration import ApplicationConfig, Configuration
+from appkit_commons.configuration.importing import check_part
 from appkit_commons.configuration.parts import (
     SettingsError,
     get_part_secret,
@@ -53,6 +54,7 @@ def secrets(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, str]]:
 
     monkeypatch.setattr(parts, "get_secret", read)
     monkeypatch.setattr("appkit_commons.configuration.base.get_secret", read)
+    monkeypatch.setattr("appkit_commons.configuration.importing.get_secret", read)
     parts.stored_settings.cache_clear()
     yield values
     parts.stored_settings.cache_clear()
@@ -257,3 +259,58 @@ class TestYamlSource:
 
         with pytest.raises(ValueError, match="yaml, postgres"):
             Notes()
+
+
+class TestCheckPart:
+    """What may be written to the store."""
+
+    @pytest.mark.parametrize(
+        ("data", "place"),
+        [
+            ({"notes": {"api_key": "typed in"}}, "notes.api_key"),
+            ({"mail": {"api_key": "typed in"}}, "smtp.api_key"),
+            ({"tokens": ["secret:key", "typed in"]}, "tokens.1"),
+        ],
+    )
+    def test_plain_text_is_refused_although_the_environment_wins(
+        self, monkeypatch: pytest.MonkeyPatch, data: dict[str, Any], place: str
+    ) -> None:
+        monkeypatch.setenv("APPS__EVERNOTE__NOTES__API_KEY", "from env")
+        monkeypatch.setenv("APPS__EVERNOTE__MAIL__API_KEY", "from env")
+        monkeypatch.setenv("APPS__EVERNOTE__TOKENS", "[]")
+
+        with pytest.raises(SettingsError, match=f"plain text: {place}") as error:
+            check_part(Settings, "evernote", data)
+
+        assert "typed in" not in str(error.value)
+
+    def test_plain_text_is_refused_although_a_secret_has_the_same_value(self) -> None:
+        data = {"notes": {"api_key": "own"}, "tokens": ["secret:key"]}
+
+        with pytest.raises(SettingsError, match=r"plain text: notes\.api_key\."):
+            check_part(Settings, "evernote", data)
+
+    def test_a_reference_may_have_the_value_of_an_ordinary_setting(self) -> None:
+        data = {"notes": {"title": "own", "api_key": "secret:key"}}
+
+        settings, missing = check_part(Settings, "evernote", data)
+
+        assert settings.notes.api_key == SecretStr("own")
+        assert missing == []
+
+    def test_invalid_value_is_refused_although_the_environment_wins(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("APPS__EVERNOTE__NOTES__MAX_UPLOAD_MB", "40")
+
+        with pytest.raises(SettingsError, match=r"notes\.max_upload_mb"):
+            check_part(Settings, "evernote", {"notes": {"max_upload_mb": "many"}})
+
+    def test_the_environment_fills_the_gaps(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("APPS__EVERNOTE__NOTES__MAX_UPLOAD_MB", "40")
+
+        settings, _ = check_part(Settings, "evernote", {"notes": {"title": "stored"}})
+
+        assert (settings.notes.title, settings.notes.max_upload_mb) == ("stored", 40)

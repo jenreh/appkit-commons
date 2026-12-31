@@ -21,7 +21,7 @@ from appkit_commons.configuration.yaml import YamlConfigSettingsSource
 logger = logging.getLogger(__name__)
 
 
-def _starts_with_secret(s: str) -> bool:
+def is_secret_reference(s: str) -> bool:
     return s.lower().startswith(SECRET)
 
 
@@ -35,7 +35,7 @@ def _replace_value_if_secret(
         return value
 
     value = str(value)
-    if not _starts_with_secret(value):
+    if not is_secret_reference(value):
         return value
 
     # remove SECRET from value

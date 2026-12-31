@@ -3,6 +3,7 @@
 import json
 import re
 from collections.abc import Iterator
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,7 @@ from typing import Any
 from pydantic import BaseModel, SecretBytes, SecretStr
 from pydantic_settings import BaseSettings
 
+from appkit_commons.configuration.base import is_secret_reference
 from appkit_commons.configuration.parts import (
     HOST_PART,
     SettingsError,
@@ -90,7 +92,10 @@ def _remove(data: dict[str, Any], name: str) -> bool:
 def check_part[T: BaseSettings](
     model: type[T], part: str, data: dict[str, Any]
 ) -> tuple[T, list[str]]:
-    """Build the settings as the server would.
+    """Build the settings from `data`, before it is written to the store.
+
+    The environment only fills gaps here. On the server it wins, but then it would
+    hide an invalid value or a secret in plain text that is about to be stored.
 
     Returns:
         The settings and the full names of the secrets that nobody stored yet.
@@ -123,6 +128,7 @@ def check_part[T: BaseSettings](
             part=part,
             env_prefix=part_env_prefix(part),
             read_secret=read,
+            data_wins=True,
         )
     except SettingsError as exc:
         if missing:
@@ -131,8 +137,8 @@ def check_part[T: BaseSettings](
                 f"{', '.join(sorted(missing))}"
             ) from None
         raise
-    plain = set(texts.values()) - secrets
-    _refuse(part, (place for place, text in _secrets(settings) if text in plain))
+    unexplained = set(texts.values()) - secrets
+    _refuse(part, _plain_secrets(settings, data, unexplained))
     return settings, sorted(missing)
 
 
@@ -156,21 +162,55 @@ def _texts(node: Any, place: str = "") -> Iterator[tuple[str, str]]:
         yield place, str(node)
 
 
-def _secrets(node: Any, place: str = "") -> Iterator[tuple[str, str]]:
-    """Every secret field below `node` that was set, with its place."""
-    if isinstance(node, SecretStr):
-        yield place, node.get_secret_value()
-    elif isinstance(node, SecretBytes):
-        yield place, node.get_secret_value().decode(errors="replace")
-    elif isinstance(node, BaseModel):
+def _plain_secrets(
+    node: Any, source: Any, texts: AbstractSet[str], place: str = ""
+) -> Iterator[str]:
+    """The places of all secret fields below `node` that `source` gives in plain text.
+
+    `source` is the input of `node`. Where a validator moved the value, the input
+    is unknown, and a secret counts as plain text if it is one of `texts`.
+    """
+    if isinstance(node, (SecretStr, SecretBytes)):
+        value = node.get_secret_value()
+        text = value.decode(errors="replace") if isinstance(value, bytes) else value
+        if _is_plain(text, source, texts):
+            yield place
+        return
+    for key, value, value_source in _children(node, source):
+        yield from _plain_secrets(value, value_source, texts, _join(place, key))
+
+
+def _is_plain(text: str, source: Any, texts: AbstractSet[str]) -> bool:
+    if not isinstance(source, str):
+        return text in texts
+    # A reference that nobody resolved is still there as the value.
+    return bool(source) and (not is_secret_reference(source) or text == source)
+
+
+def _children(node: Any, source: Any) -> Iterator[tuple[object, Any, Any]]:
+    """Key, value and input of everything directly below `node`."""
+    if isinstance(node, BaseModel):
         for name in node.model_fields_set:
-            yield from _secrets(getattr(node, name), _join(place, name))
+            info = type(node).model_fields.get(name)
+            aliases = (info.alias, info.validation_alias) if info else ()
+            keys = [key for key in (*aliases, name) if isinstance(key, str)]
+            yield name, getattr(node, name), _first(source, keys)
     elif isinstance(node, dict):
         for key, value in node.items():
-            yield from _secrets(value, _join(place, key))
-    elif isinstance(node, (list, tuple, set)):
+            yield key, value, _first(source, [str(key)])
+    elif isinstance(node, (list, tuple)):
+        inputs = source if isinstance(source, list) else []
         for index, value in enumerate(node):
-            yield from _secrets(value, _join(place, index))
+            yield index, value, inputs[index] if index < len(inputs) else None
+    elif isinstance(node, (set, frozenset)):
+        for index, value in enumerate(node):
+            yield index, value, None
+
+
+def _first(source: Any, keys: list[str]) -> Any:
+    if not isinstance(source, dict):
+        return None
+    return next((source[key] for key in keys if key in source), None)
 
 
 def _join(place: str, key: object) -> str:

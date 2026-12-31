@@ -85,6 +85,7 @@ class SettingsScope:
     part: str | None
     use_environment: bool
     read_secret: Callable[[str], str]
+    data_wins: bool = False
 
     def sources(
         self,
@@ -97,11 +98,10 @@ class SettingsScope:
             return (arguments, *environment) if self.part == HOST_PART else (arguments,)
         known = known_keys(settings_cls)
         stored = {key: value for key, value in self.data.items() if key in known}
-        return (
-            arguments,
-            *(environment if self.use_environment else ()),
-            InitSettingsSource(settings_cls, stored),
-        )
+        data = (InitSettingsSource(settings_cls, stored),)
+        variables = environment if self.use_environment else ()
+        ordered = (*data, *variables) if self.data_wins else (*variables, *data)
+        return (arguments, *ordered)
 
 
 _scope: ContextVar[SettingsScope | None] = ContextVar("settings_scope", default=None)
@@ -138,15 +138,18 @@ def load_settings[T: BaseSettings](
     env_prefix: str | None = None,
     env_file: str | None = None,
     read_secret: Callable[[str], str] | None = None,
+    data_wins: bool = False,
     **arguments: Any,
 ) -> T:
     """Build `model` from `data`, and with `env_prefix` also from the environment.
+
+    The environment wins over `data`, unless `data_wins` is set.
 
     Raises:
         SettingsError: Names the invalid fields without their values.
     """
     read = read_secret or (partial(get_part_secret, part) if part else get_secret)
-    scope = SettingsScope(model, data, part, env_prefix is not None, read)
+    scope = SettingsScope(model, data, part, env_prefix is not None, read, data_wins)
     with settings_scope(scope):
         try:
             return model(

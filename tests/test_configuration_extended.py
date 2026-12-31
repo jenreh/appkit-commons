@@ -9,7 +9,7 @@ import pytest
 from appkit_commons.configuration.base import (
     BaseConfig,
     _replace_value_if_secret,
-    _starts_with_secret,
+    is_secret_reference,
 )
 from appkit_commons.configuration.secret_provider import (
     SECRET,
@@ -21,32 +21,32 @@ from appkit_commons.testing import TEST_PASSWORD
 
 
 class TestStartsWithSecret:
-    """Test suite for _starts_with_secret function."""
+    """Test suite for is_secret_reference function."""
 
     def test_string_starting_with_secret(self) -> None:
-        """_starts_with_secret returns True for secret: prefix."""
+        """is_secret_reference returns True for secret: prefix."""
         # Act & Assert
-        assert _starts_with_secret("secret:my_secret") is True
+        assert is_secret_reference("secret:my_secret") is True
 
     def test_string_with_uppercase_secret(self) -> None:
-        """_starts_with_secret handles uppercase SECRET prefix."""
+        """is_secret_reference handles uppercase SECRET prefix."""
         # Act & Assert
-        assert _starts_with_secret("SECRET:my_secret") is True
+        assert is_secret_reference("SECRET:my_secret") is True
 
     def test_string_without_secret(self) -> None:
-        """_starts_with_secret returns False for regular strings."""
+        """is_secret_reference returns False for regular strings."""
         # Act & Assert
-        assert _starts_with_secret("regular_value") is False
+        assert is_secret_reference("regular_value") is False
 
     def test_empty_string(self) -> None:
-        """_starts_with_secret returns False for empty string."""
+        """is_secret_reference returns False for empty string."""
         # Act & Assert
-        assert _starts_with_secret("") is False
+        assert is_secret_reference("") is False
 
     def test_mixed_case_secret(self) -> None:
-        """_starts_with_secret handles mixed case."""
+        """is_secret_reference handles mixed case."""
         # Act & Assert
-        assert _starts_with_secret("SeCreT:value") is True
+        assert is_secret_reference("SeCreT:value") is True
 
 
 class TestReplaceValueIfSecret:
