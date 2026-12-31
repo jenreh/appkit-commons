@@ -56,6 +56,9 @@ If more than one source sets a value, the source higher in this list wins.
 3. `configuration/config.<profile>.yaml` for each active [profile](#profiles-and-inheritance)
 4. `configuration/config.yaml`
 
+If several apps share one server, their settings can come from
+[PostgreSQL](config-store.md) instead of YAML files.
+
 The `configuration` folder is looked up in the folder you start the application
 from.
 

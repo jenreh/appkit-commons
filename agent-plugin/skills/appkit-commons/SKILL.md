@@ -15,7 +15,7 @@ description: >
   "store this in the database" or "run this every night".
 metadata:
   author: jens-rehpoehler
-  version: "2.4"
+  version: "2.5"
   license: MIT
 ---
 
@@ -34,7 +34,7 @@ Shared configuration, secrets, database and scheduling code for AppKit apps (Pyt
 | HTTPS behind a proxy, security headers | [`references/middleware.md`](references/middleware.md) |
 | Tests, password hashing, fetching a URL a user chose, roles | [`references/testing-and-security.md`](references/testing-and-security.md) |
 
-Extras: `pgqueuer`, `apscheduler`, `azure`, `aws`, `windows`, `cli`. PostgreSQL also
+Extras: `pgqueuer`, `apscheduler`, `azure`, `aws`, `vault`, `windows`, `cli`. PostgreSQL also
 needs a driver (`psycopg[binary]`).
 
 ## Anti-patterns
@@ -114,7 +114,21 @@ app:
 - `DatabaseConfig` keys (`app.database`): `type` (`postgresql`|`sqlite`), `host`,
   `port`, `name`, `username`, `password`, `url` (replaces the address and login),
   `ssl_mode`, `encryption_key`, `pool_size`, `max_overflow`, `pool_recycle`, `echo`,
-  `listen_host` (direct host for the scheduler's `LISTEN` if `host` is a pooler).
+  `search_path` (list of PostgreSQL schemas), `listen_host` (direct host for the scheduler's `LISTEN` if `host` is a pooler).
+
+### Several apps in one server
+
+With `CONFIG_STORE=postgres`, settings come from the database `CONFIG_DATABASE_URL`
+instead of YAML, one part per app plus `host`. An app alone keeps the YAML files.
+
+- `load_part(Model, "<slug>")` and `get_part_secret("<slug>", name)` from
+  `appkit_commons.configuration.parts` read the settings and secrets of one app.
+- `secret:key` then means `<slug>-key` in the vault, and `secret:shared:key` means
+  `shared-key`.
+- Environment names of an app are `APPS__<SLUG>__<SECTION>__<FIELD>`. Plain names
+  such as `HOST` do not reach it.
+- Change settings with `appkit-config` (`import`, `set`, `diff`, `rollback`), never
+  with SQL. They apply after a restart.
 
 ## Service registry
 

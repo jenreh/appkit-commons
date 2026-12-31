@@ -48,10 +48,14 @@ windows = [
     "pywin32>=311; sys_platform == 'win32'",
 ]
 cli = ["typer>=0.29.5"]
+vault = [
+    "appkit-vault[postgres]>=0.5.0",
+    "psycopg>=3.3.11",
+]
 
 [dependency-groups]
 dev = [
-    "appkit-commons[apscheduler,pgqueuer,azure,aws,cli]",
+    "appkit-commons[apscheduler,pgqueuer,azure,aws,cli,vault]",
     "aiosqlite==0.22.1",
     "bump-my-version==1.9.1",
     "faker==40.83.0",
@@ -68,6 +72,7 @@ dev = [
 
 [project.scripts]
 appkit-secrets = "appkit_commons.cli.secrets:main"
+appkit-config = "appkit_commons.cli.config:main"
 
 [project.urls]
 Homepage = "https://github.com/jenreh/appkit-commons"

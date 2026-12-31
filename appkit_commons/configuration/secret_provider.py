@@ -22,6 +22,10 @@ from appkit_commons.configuration.secret_backends.azure import (
     create_azure_client,
 )
 from appkit_commons.configuration.secret_backends.env import EnvSecretBackend
+from appkit_commons.configuration.secret_backends.postgres import (
+    PostgresVaultBackend,
+    open_vault,
+)
 
 load_dotenv()
 
@@ -45,6 +49,7 @@ class SecretProvider(StrEnum):
     AWS_SSM = "aws_ssm"
     MACOS = "macos"
     WINDOWS = "windows"
+    POSTGRES = "postgres"
 
 
 @lru_cache(maxsize=1)
@@ -81,6 +86,10 @@ def _get_secret_from_local_store(provider: str, key: str) -> str:
     return create_local_store(provider, settings.local_namespace()).get(key)
 
 
+def _get_secret_from_postgres(key: str) -> str:
+    return PostgresVaultBackend(open_vault(), settings.namespace()).get(key)
+
+
 def _get_secret_from_env(key: str) -> str:
     return EnvSecretBackend().get(key)
 
@@ -110,5 +119,7 @@ def get_secret(key: str) -> str:
             return _get_secret_from_aws_ssm(key)
         case SecretProvider.MACOS | SecretProvider.WINDOWS as provider:
             return _get_secret_from_local_store(provider.value, key)
+        case SecretProvider.POSTGRES:
+            return _get_secret_from_postgres(key)
         case _:
             return _get_secret_from_env(key)

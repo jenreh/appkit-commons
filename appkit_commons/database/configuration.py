@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 from pydantic import Field, SecretStr, computed_field
@@ -28,6 +28,10 @@ class DatabaseConfig(BaseConfig):
     max_overflow: int = 30
     pool_recycle: int = 1800  # seconds, recycle connections to prevent stale SSL
     echo: bool = False
+    # Schemas in which PostgreSQL looks for tables, e.g. ["public", "myapp"].
+    search_path: list[Annotated[str, Field(pattern=r"^[a-z_][a-z0-9_]*$")]] | None = (
+        None
+    )
     testing: bool = False
     url_override: str | None = Field(
         default=None,

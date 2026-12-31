@@ -1,5 +1,7 @@
 """Package-specific fixtures for appkit-commons tests."""
 
+import os
+import uuid
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
@@ -7,10 +9,48 @@ from typing import Any
 import pytest
 import yaml
 from faker import Faker
+from sqlalchemy import URL, create_engine
+from sqlalchemy.pool import NullPool
 
 from appkit_commons.testing import TEST_PASSWORD
 
 pytest_plugins = ["appkit_commons.testing"]
+
+
+# ============================================================================
+# PostgreSQL
+# ============================================================================
+
+
+@pytest.fixture(scope="session")
+def postgres_database() -> Generator[URL]:
+    """An empty database for this run, on the server of `TEST_POSTGRES_URL`."""
+    server = os.environ.get("TEST_POSTGRES_URL")
+    if not server:
+        pytest.skip("TEST_POSTGRES_URL is not set")
+    name = f"commons_test_{uuid.uuid4().hex}"
+    admin = create_engine(server, isolation_level="AUTOCOMMIT", poolclass=NullPool)
+    with admin.connect() as connection:
+        connection.exec_driver_sql(f"CREATE DATABASE {name}")
+    yield admin.url.set(database=name)
+    with admin.connect() as connection:
+        connection.exec_driver_sql(f"DROP DATABASE {name} WITH (FORCE)")
+
+
+@pytest.fixture
+def postgres_url(postgres_database: URL) -> str:
+    """The URL of a database without the schemas that the tests create."""
+    engine = create_engine(postgres_database, poolclass=NullPool)
+    with engine.begin() as connection:
+        # Pooled connections of the last test would block the DROP.
+        connection.exec_driver_sql(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+            "WHERE datname = current_database() AND pid <> pg_backend_pid()"
+        )
+        connection.exec_driver_sql(
+            "DROP SCHEMA IF EXISTS config, vault, evernote CASCADE"
+        )
+    return postgres_database.render_as_string(hide_password=False)
 
 
 # ============================================================================
